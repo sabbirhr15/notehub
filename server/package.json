@@ -3,12 +3,11 @@
   "version": "1.0.0",
   "description": "NoteHub backend (Express + MongoDB)",
   "main": "index.js",
+  
   "scripts": {
     "start": "node index.js",
     "dev": "nodemon index.js",
-    "seed:admin": "node seed/seedAdmin.js",
-    "dev:approve-all": "node seed/approveAll.js",
-    "dev:make-reviewer": "node seed/makeReviewer.js"
+    "seed:admin": "node seed/seedAdmin.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

@@ -25,7 +25,7 @@ Fill in `.env`: `MONGO_URI` (with `notehub` before the `?`), `JWT_SECRET` (any l
 
 Health check: http://localhost:5000/api/health
 
-> Until the approval queue (FR-5, Module 2) is built, new uploads stay "pending". To test browsing, run `npm run dev:approve-all` in `server/` to approve every pending note.
+
 
 ## Project structure
 
