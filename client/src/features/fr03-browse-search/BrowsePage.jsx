@@ -2,6 +2,7 @@
 // Route: /  (public)
 import { useEffect, useState } from "react";
 import api, { errorMessage } from "../../api/axios.js";
+import PageHero from "../../components/PageHero.jsx";
 import NoteCard from "../../components/NoteCard.jsx";
 import "./browse.css";
 
@@ -65,18 +66,18 @@ export default function BrowsePage() {
 
   return (
     <div>
-      <h1>Browse notes</h1>
-
-      <div className="toolbar">
+      <PageHero title="Browse notes" subtitle="Find, share and save study notes from other students.">
         <input
           type="search"
-          className="toolbar-wide"
+          className="browse-search"
           placeholder="Search by title, subject, tag or description"
           value={searchText}
           onChange={(e) => setSearchText(e.target.value)}
           aria-label="Search notes"
         />
+      </PageHero>
 
+      <div className="toolbar">
         <select value={filters.subject} onChange={(e) => changeFilter("subject", e.target.value)} aria-label="Subject">
           <option value="">All subjects</option>
           {options.subjects.map((s) => (
@@ -127,7 +128,7 @@ export default function BrowsePage() {
       )}
 
       {!loading && !error && result.notes.length === 0 && (
-        <p className="muted">No notes match. Try a different search or clear the filters.</p>
+        <p className="muted empty-state">No notes match. Try a different search or clear the filters.</p>
       )}
 
       <div className="note-grid">
