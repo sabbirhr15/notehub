@@ -35,7 +35,7 @@ export default function MyUploads({ refreshKey }) {
       {error && <div className="alert alert-error">{error}</div>}
       {loading && <p className="muted">Loading...</p>}
       {!loading && !error && notes.length === 0 && (
-        <p className="muted">You have not uploaded any notes yet.</p>
+        <p className="muted empty-state">You have not uploaded any notes yet.</p>
       )}
 
       <div className="upload-list">

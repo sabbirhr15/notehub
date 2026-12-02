@@ -2,6 +2,7 @@
 // Route: /upload  (login required)
 import { useRef, useState } from "react";
 import api, { errorMessage } from "../../api/axios.js";
+import PageHero from "../../components/PageHero.jsx";
 import MyUploads from "./MyUploads.jsx";
 import "./upload.css";
 
@@ -74,7 +75,10 @@ export default function UploadPage() {
 
   return (
     <div className="upload-page">
-      <h1>Upload a note</h1>
+      <PageHero
+        title="Upload a note"
+        subtitle="Share your study note. A reviewer checks it, and you earn points when it is approved."
+      />
 
       <div className="card">
         {error && <div className="alert alert-error">{error}</div>}
