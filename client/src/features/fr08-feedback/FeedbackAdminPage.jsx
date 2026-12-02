@@ -3,6 +3,7 @@
 // Read what users sent, set a status and write a short answer.
 import { useCallback, useEffect, useState } from "react";
 import api, { errorMessage } from "../../api/axios.js";
+import PageHero from "../../components/PageHero.jsx";
 import { formatDate } from "../../utils/format.js";
 import "./feedback.css";
 
@@ -92,8 +93,11 @@ export default function FeedbackAdminPage() {
   }
 
   return (
-    <div>
-      <h1>All feedback{data ? ` (${data.newCount} new)` : ""}</h1>
+    <div className="page-narrow">
+      <PageHero
+        title={`All feedback${data ? ` (${data.newCount} new)` : ""}`}
+        subtitle="Read what users sent, set a status and write a short answer."
+      />
 
       <div className="toolbar">
         <select value={status} onChange={(event) => { setStatus(event.target.value); setPage(1); }} aria-label="Filter by status">
@@ -116,7 +120,7 @@ export default function FeedbackAdminPage() {
       {notice && <div className="alert alert-success">{notice}</div>}
       {error && <div className="alert alert-error">{error}</div>}
       {loading && !data && <p className="muted">Loading...</p>}
-      {data && data.feedback.length === 0 && !loading && <p className="muted">No feedback found.</p>}
+      {data && data.feedback.length === 0 && !loading && <p className="muted empty-state">No feedback found.</p>}
 
       {data && (
         <div className="feedback-list">

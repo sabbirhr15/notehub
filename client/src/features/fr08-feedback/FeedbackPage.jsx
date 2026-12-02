@@ -3,6 +3,7 @@
 // Send a suggestion or bug report, and see what the admin answered.
 import { useEffect, useState } from "react";
 import api, { errorMessage } from "../../api/axios.js";
+import PageHero from "../../components/PageHero.jsx";
 import { formatDate } from "../../utils/format.js";
 import "./feedback.css";
 
@@ -51,11 +52,13 @@ export default function FeedbackPage() {
   }
 
   return (
-    <div>
-      <h1>Feedback and suggestions</h1>
-      <p className="muted">Tell us what to improve, or report a problem. The admin reads every message.</p>
+    <div className="page-narrow">
+      <PageHero
+        title="Feedback and suggestions"
+        subtitle="Tell us what to improve, or report a problem. The admin reads every message."
+      />
 
-      <form className="form card" onSubmit={handleSubmit}>
+      <form className="form card feedback-form" onSubmit={handleSubmit}>
         {error && <div className="alert alert-error">{error}</div>}
         {notice && <div className="alert alert-success">{notice}</div>}
 
@@ -91,7 +94,7 @@ export default function FeedbackPage() {
 
       <h2>Your previous feedback</h2>
       {loading && <p className="muted">Loading...</p>}
-      {!loading && items.length === 0 && <p className="muted">You have not sent any feedback yet.</p>}
+      {!loading && items.length === 0 && <p className="muted empty-state">You have not sent any feedback yet.</p>}
 
       <div className="feedback-list">
         {items.map((item) => (
