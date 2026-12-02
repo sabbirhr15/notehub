@@ -1,5 +1,8 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
+import ThemeToggle from "./ThemeToggle.jsx";
+import { LogoIcon } from "./Icons.jsx";
+import "../styles/navbar.css";
 
 export default function Navbar() {
   const { user, logout } = useAuth();
@@ -15,32 +18,45 @@ export default function Navbar() {
 
   return (
     <nav className="navbar">
-      <Link to="/" className="brand">NoteHub</Link>
+      <Link to="/" className="brand">
+        <span className="brand-mark">
+          <LogoIcon size={20} />
+        </span>
+        NoteHub
+      </Link>
 
+      {/* NavLink adds the class "active" to the link of the open page */}
       <div className="nav-links">
-        <Link to="/">Browse</Link>
-        <Link to="/communities">Communities</Link>
-        {user && <Link to="/upload">Upload</Link>}
-        {user && <Link to="/saved">Saved</Link>}
-        {user && <Link to="/my-reviews">My reviews</Link>}
-        {user && <Link to="/points">Points</Link>}
-        {user && <Link to="/feedback">Feedback</Link>}
-        {user && !isReviewer && <Link to="/reviewer-request">Become a reviewer</Link>}
-        {isReviewer && <Link to="/review/queue">Approval queue</Link>}
-        {isAdmin && <Link to="/admin/reviewers">Reviewers</Link>}
-        {isAdmin && <Link to="/admin/feedback">All feedback</Link>}
+        <NavLink to="/" end>Browse</NavLink>
+        <NavLink to="/communities">Communities</NavLink>
+        {user && <NavLink to="/upload">Upload</NavLink>}
+        {user && <NavLink to="/saved">Saved</NavLink>}
+        {user && <NavLink to="/my-reviews">My reviews</NavLink>}
+        {user && <NavLink to="/points">Points</NavLink>}
+        {user && <NavLink to="/feedback">Feedback</NavLink>}
+        {user && !isReviewer && <NavLink to="/reviewer-request">Become a reviewer</NavLink>}
+        {isReviewer && <NavLink to="/review/queue">Approval queue</NavLink>}
+        {isAdmin && <NavLink to="/admin/reviewers">Reviewers</NavLink>}
+        {isAdmin && <NavLink to="/admin/feedback">All feedback</NavLink>}
       </div>
 
       <div className="nav-user">
+        <ThemeToggle />
         {user ? (
           <>
-            <span className="nav-name">{user.name} ({user.role})</span>
+            <span className="nav-profile">
+              <span className="avatar" aria-hidden="true">{user.name.charAt(0).toUpperCase()}</span>
+              <span className="nav-name">
+                <strong>{user.name}</strong>
+                <small>{user.role}</small>
+              </span>
+            </span>
             <button onClick={handleLogout}>Log out</button>
           </>
         ) : (
           <>
-            <Link to="/login">Log in</Link>
-            <Link to="/register">Sign up</Link>
+            <Link to="/login" className="nav-button">Log in</Link>
+            <Link to="/register" className="nav-button nav-button-primary">Sign up</Link>
           </>
         )}
       </div>

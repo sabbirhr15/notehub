@@ -1,0 +1,102 @@
+/* Top navigation bar */
+.navbar {
+  position: sticky; /* stays at the top while the page scrolls */
+  top: 0;
+  z-index: 100;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  padding: 11px 24px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+.navbar .brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+.navbar .brand:hover { text-decoration: none; }
+
+.brand-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #1d4ed8, #38bdf8);
+  color: #fff;
+  transition: transform 0.25s;
+}
+.brand:hover .brand-mark { transform: rotate(-8deg) scale(1.06); }
+
+.nav-links { display: flex; flex-wrap: wrap; gap: 3px; flex: 1 1 360px; }
+.nav-links a {
+  padding: 7px 10px;
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.86rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 0.2s, color 0.2s, transform 0.2s;
+}
+.nav-links a:hover { background: var(--soft); color: var(--link); text-decoration: none; transform: translateY(-1px); }
+.nav-links a.active { background: var(--gradient); color: #fff; box-shadow: 0 6px 16px rgba(29, 78, 216, 0.3); }
+
+.nav-user { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  padding: 0;
+  background: var(--soft);
+}
+
+.nav-profile { display: flex; align-items: center; gap: 8px; }
+.nav-name { display: flex; flex-direction: column; line-height: 1.25; font-size: 0.86rem; }
+.nav-name small { color: var(--muted); text-transform: capitalize; }
+
+/* Round letter avatar (navbar and note cards) */
+.avatar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--gradient);
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.nav-button {
+  padding: 8px 18px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.nav-button:hover { text-decoration: none; border-color: var(--primary); }
+.nav-button-primary { background: var(--gradient); border-color: transparent; color: #fff; }
+
+/* Laptop screens: show only the avatar, so the admin links fit in one row */
+@media (max-width: 1400px) {
+  .nav-name { display: none; }
+}
+
+/* Small screens: one swipeable row of links, so the menu does not cover the page */
+@media (max-width: 720px) {
+  .navbar { position: static; padding: 10px 14px; }
+  .nav-links { order: 3; flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+}
