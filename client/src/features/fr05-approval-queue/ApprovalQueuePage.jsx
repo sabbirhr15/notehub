@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api, { errorMessage } from "../../api/axios.js";
+import PageHero from "../../components/PageHero.jsx";
 import { fileKindLabel, formatDate } from "../../utils/format.js";
 import "./approval.css";
 
@@ -154,12 +155,11 @@ export default function ApprovalQueuePage() {
   }
 
   return (
-    <div>
-      <h1>Note approval queue</h1>
-      <p className="muted">
-        Check each new note, then approve it or decline it with a reason. You cannot approve your own notes, so they do
-        not appear here.
-      </p>
+    <div className="page-narrow">
+      <PageHero
+        title="Note approval queue"
+        subtitle="Check each new note, then approve it or decline it with a reason. You cannot approve your own notes, so they do not appear here."
+      />
 
       <div className="queue-tabs">
         {TABS.map((tab) => (
@@ -175,7 +175,7 @@ export default function ApprovalQueuePage() {
       {loading && !data && <p className="muted">Loading...</p>}
 
       {data && data.notes.length === 0 && !loading && (
-        <p className="muted">{status === "pending" ? "Nothing is waiting for approval. Great job!" : `No ${status} notes yet.`}</p>
+        <p className="muted empty-state">{status === "pending" ? "Nothing is waiting for approval. Great job!" : `No ${status} notes yet.`}</p>
       )}
 
       {data && (
