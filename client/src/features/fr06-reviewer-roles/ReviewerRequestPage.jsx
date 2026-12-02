@@ -4,6 +4,7 @@
 // to make them a reviewer.
 import { useCallback, useEffect, useState } from "react";
 import api, { errorMessage } from "../../api/axios.js";
+import PageHero from "../../components/PageHero.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { formatDate } from "../../utils/format.js";
 import "./reviewers.css";
@@ -77,12 +78,11 @@ export default function ReviewerRequestPage() {
   const pending = latest && latest.status === "pending";
 
   return (
-    <div>
-      <h1>Become a reviewer</h1>
-      <p className="muted">
-        Reviewers check new notes and write reviews. You can ask to become one after you have {data.required.uploads}{" "}
-        approved notes and {data.required.likes} likes.
-      </p>
+    <div className="page-narrow">
+      <PageHero
+        title="Become a reviewer"
+        subtitle={`Reviewers check new notes and write reviews. You can ask to become one after you have ${data.required.uploads} approved notes and ${data.required.likes} likes.`}
+      />
 
       {error && <div className="alert alert-error">{error}</div>}
       {notice && <div className="alert alert-success">{notice}</div>}

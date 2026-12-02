@@ -3,6 +3,7 @@
 // Tab 1: reviewer requests (approve or reject). Tab 2: current reviewers (add by email, remove).
 import { useCallback, useEffect, useState } from "react";
 import api, { errorMessage } from "../../api/axios.js";
+import PageHero from "../../components/PageHero.jsx";
 import { formatDate } from "../../utils/format.js";
 import "./reviewers.css";
 
@@ -118,8 +119,11 @@ export default function ManageReviewersPage() {
   }
 
   return (
-    <div>
-      <h1>Reviewer management</h1>
+    <div className="page-narrow">
+      <PageHero
+        title="Reviewer management"
+        subtitle="Answer reviewer requests and manage who can review notes."
+      />
 
       <div className="role-tabs">
         <button className={tab === "requests" ? "active" : ""} onClick={() => { setTab("requests"); setNotice(""); }}>
@@ -144,7 +148,7 @@ export default function ManageReviewersPage() {
             ))}
           </div>
 
-          {requests && !loading && requests.requests.length === 0 && <p className="muted">No {status} requests.</p>}
+          {requests && !loading && requests.requests.length === 0 && <p className="muted empty-state">No {status} requests.</p>}
 
           <div className="role-list">
             {requests &&
@@ -177,7 +181,7 @@ export default function ManageReviewersPage() {
           </form>
           <p className="muted">As an admin you can do this for anyone, even if they do not meet the requirements.</p>
 
-          {reviewers && !loading && reviewers.length === 0 && <p className="muted">There are no reviewers yet.</p>}
+          {reviewers && !loading && reviewers.length === 0 && <p className="muted empty-state">There are no reviewers yet.</p>}
 
           <div className="role-list">
             {reviewers &&

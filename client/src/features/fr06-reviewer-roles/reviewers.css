@@ -2,61 +2,56 @@
 .progress-list {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  margin: 12px 0 16px;
+  gap: 18px;
+  margin: 14px 0 18px;
 }
 
 .progress-label {
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 4px;
+  margin-bottom: 6px;
 }
 
 .progress-bar {
-  height: 10px;
-  background: var(--border);
-  border-radius: 999px;
+  height: 14px;
   overflow: hidden;
+  border-radius: 999px;
+  background: var(--soft);
 }
 
 .progress-bar > div {
   height: 100%;
-  background: var(--primary);
+  border-radius: 999px;
+  background: linear-gradient(90deg, #1d4ed8, #38bdf8);
+  animation: progress-grow 0.9s ease backwards;
 }
 
 .progress-bar > div.done {
-  background: var(--success);
+  background: linear-gradient(90deg, #047857, #34d399);
 }
 
-.role-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 16px;
-}
-
-.role-tabs button.active {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: #fff;
+@keyframes progress-grow {
+  from { width: 0; }
 }
 
 .role-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
   margin-top: 12px;
 }
 
 .role-item {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 14px 16px;
-  background: var(--surface);
+  gap: 8px;
+  padding: 18px 20px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  animation: fade-up 0.45s ease backwards;
 }
 
 .role-head {
@@ -87,7 +82,7 @@
 .promote-form {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 10px;
   margin-bottom: 8px;
 }
 
@@ -96,5 +91,5 @@
   width: auto;
 }
 
-.ok-text { color: var(--success); }
-.no-text { color: var(--danger); }
+.ok-text { color: var(--success); font-weight: 700; }
+.no-text { color: var(--danger); font-weight: 700; }
