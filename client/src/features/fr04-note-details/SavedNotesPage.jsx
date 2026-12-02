@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api, { errorMessage } from "../../api/axios.js";
+import PageHero from "../../components/PageHero.jsx";
 import NoteCard from "../../components/NoteCard.jsx";
 import "./notes.css";
 
@@ -41,13 +42,13 @@ export default function SavedNotesPage() {
 
   return (
     <div>
-      <h1>Saved notes</h1>
+      <PageHero title="Saved notes" subtitle="Notes you kept for later. Saving a note is free." />
 
       {error && <div className="alert alert-error">{error}</div>}
       {loading && <p className="muted">Loading...</p>}
 
       {!loading && notes.length === 0 && !error && (
-        <p className="muted">
+        <p className="muted empty-state">
           You have not saved any notes yet. <Link to="/">Browse notes</Link> and use "Save for later".
         </p>
       )}

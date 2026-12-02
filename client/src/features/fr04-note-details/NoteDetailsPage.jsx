@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import api, { errorMessage } from "../../api/axios.js";
 import { useAuth } from "../../context/AuthContext.jsx";
+import { BookmarkIcon, DownloadIcon, HeartIcon } from "../../components/Icons.jsx";
 import { fileKindLabel, formatDate, formatSize } from "../../utils/format.js";
 import ReviewsSection from "../fr07-reviews/ReviewsSection.jsx";
 import "./notes.css";
@@ -136,87 +137,107 @@ export default function NoteDetailsPage() {
         </div>
       )}
 
-      <div className="card">
-        <div className="note-detail-badges">
-          <span className="badge badge-kind">{fileKindLabel(note.fileKind)}</span>
-          {!approved && <span className={`badge badge-${note.status}`}>{note.status}</span>}
-        </div>
-
-        <h1 className="note-detail-title">{note.title}</h1>
-        <p className="note-detail-description">{note.description}</p>
-
-        {note.summary && (
-          <div className="note-detail-summary">
-            <strong>Summary</strong>
-            <p>{note.summary}</p>
+      <article className="note-detail-card">
+        <header className="note-detail-header">
+          <div className="note-detail-badges">
+            <span className="badge badge-kind">{fileKindLabel(note.fileKind)}</span>
+            {!approved && <span className={`badge badge-${note.status}`}>{note.status}</span>}
           </div>
-        )}
 
-        {note.tags.length > 0 && (
-          <div className="tag-list">
-            {note.tags.map((tag) => (
-              <span key={tag} className="tag">
-                {tag}
-              </span>
-            ))}
-          </div>
-        )}
+          <h1 className="note-detail-title">{note.title}</h1>
+          <p className="note-detail-description">{note.description}</p>
+        </header>
 
-        <dl className="detail-meta">
-          <dt>Subject</dt>
-          <dd>{note.subject}</dd>
-          {note.className && (
-            <>
-              <dt>Class</dt>
-              <dd>{note.className}</dd>
-            </>
+        <div className="note-detail-body">
+          {note.summary && (
+            <div className="note-detail-summary">
+              <strong>Summary</strong>
+              <p>{note.summary}</p>
+            </div>
           )}
-          <dt>Uploaded by</dt>
-          <dd>{note.authorName}</dd>
-          <dt>Uploaded on</dt>
-          <dd>{formatDate(note.createdAt)}</dd>
-          <dt>File</dt>
-          <dd>
-            {note.fileName}
-            {note.fileSize ? ` (${formatSize(note.fileSize)})` : ""}
-          </dd>
-          <dt>Likes</dt>
-          <dd>{note.likesCount}</dd>
-          <dt>Downloads</dt>
-          <dd>{note.downloadsCount}</dd>
-        </dl>
 
-        {message && (
-          <div className={`alert ${message.type === "error" ? "alert-error" : "alert-success"}`}>
-            {message.text}
-          </div>
-        )}
+          {note.tags.length > 0 && (
+            <div className="tag-list">
+              {note.tags.map((tag) => (
+                <span key={tag} className="tag">
+                  {tag}
+                </span>
+              ))}
+            </div>
+          )}
 
-        {user ? (
-          <div className="btn-row">
-            <button
-              onClick={handleLike}
-              disabled={busy || note.likedByMe || note.isOwner || !approved}
-              title={note.isOwner ? "You cannot like your own note" : undefined}
-            >
-              {note.likedByMe ? "Liked" : "Like"}
-            </button>
-            <button onClick={handleSaveToggle} disabled={busy || !approved}>
-              {note.savedByMe ? "Remove from saved" : "Save for later"}
-            </button>
-            <button className="btn-primary" onClick={handleDownload} disabled={busy}>
-              Download file
-            </button>
-          </div>
-        ) : (
-          <p className="alert alert-info">
-            <Link to="/login" state={{ from: location.pathname }}>
-              Log in
-            </Link>{" "}
-            to like, save or download this note.
-          </p>
-        )}
-      </div>
+          <dl className="detail-meta">
+            <div>
+              <dt>Subject</dt>
+              <dd>{note.subject}</dd>
+            </div>
+            {note.className && (
+              <div>
+                <dt>Class</dt>
+                <dd>{note.className}</dd>
+              </div>
+            )}
+            <div>
+              <dt>Uploaded by</dt>
+              <dd>{note.authorName}</dd>
+            </div>
+            <div>
+              <dt>Uploaded on</dt>
+              <dd>{formatDate(note.createdAt)}</dd>
+            </div>
+            <div>
+              <dt>File</dt>
+              <dd>
+                {note.fileName}
+                {note.fileSize ? ` (${formatSize(note.fileSize)})` : ""}
+              </dd>
+            </div>
+            <div>
+              <dt>Likes</dt>
+              <dd>{note.likesCount}</dd>
+            </div>
+            <div>
+              <dt>Downloads</dt>
+              <dd>{note.downloadsCount}</dd>
+            </div>
+          </dl>
+
+          {message && (
+            <div className={`alert ${message.type === "error" ? "alert-error" : "alert-success"}`}>
+              {message.text}
+            </div>
+          )}
+
+          {user ? (
+            <div className="btn-row">
+              <button
+                className={note.likedByMe ? "btn-icon btn-liked" : "btn-icon"}
+                onClick={handleLike}
+                disabled={busy || note.likedByMe || note.isOwner || !approved}
+                title={note.isOwner ? "You cannot like your own note" : undefined}
+              >
+                <HeartIcon />
+                {note.likedByMe ? "Liked" : "Like"}
+              </button>
+              <button className="btn-icon" onClick={handleSaveToggle} disabled={busy || !approved}>
+                <BookmarkIcon />
+                {note.savedByMe ? "Remove from saved" : "Save for later"}
+              </button>
+              <button className="btn-primary btn-icon" onClick={handleDownload} disabled={busy}>
+                <DownloadIcon />
+                Download file
+              </button>
+            </div>
+          ) : (
+            <p className="alert alert-info">
+              <Link to="/login" state={{ from: location.pathname }}>
+                Log in
+              </Link>{" "}
+              to like, save or download this note.
+            </p>
+          )}
+        </div>
+      </article>
 
       {/* FR-7: approved reviews and the review form for reviewers */}
       {approved && <ReviewsSection noteId={id} />}

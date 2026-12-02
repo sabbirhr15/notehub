@@ -1,7 +1,8 @@
 /* FR-7: styles for the reviews section and the My reviews page */
 .stars {
-  color: #e0a21a;
-  letter-spacing: 1px;
+  color: #f59e0b;
+  font-size: 1.05rem;
+  letter-spacing: 2px;
   white-space: nowrap;
 }
 
@@ -14,11 +15,14 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--soft);
 }
 
 .review-item {
-  padding: 12px 0;
+  padding: 14px 0;
   border-top: 1px solid var(--border);
 }
 
@@ -39,61 +43,52 @@
   overflow-wrap: anywhere;
 }
 
-.review-form {
+.form.review-form {
   margin-top: 16px;
-  padding-top: 16px;
+  padding-top: 18px;
   border-top: 1px solid var(--border);
   max-width: none;
 }
 
 .rating-picker {
   display: flex;
-  gap: 6px;
+  gap: 8px;
 }
 
 .rating-picker button {
-  padding: 4px 12px;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
 }
 
 .rating-picker button.selected {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: #fff;
-}
-
-.tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 16px;
-}
-
-.tabs button.active {
-  background: var(--primary);
-  border-color: var(--primary);
+  background: var(--gradient);
+  border-color: transparent;
   color: #fff;
 }
 
 .review-card {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 14px 16px;
-  background: var(--surface);
+  gap: 8px;
+  padding: 18px 20px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  animation: fade-up 0.45s ease backwards;
 }
 
 .review-card h3 {
   margin: 0;
-  font-size: 1rem;
+  font-size: 1.05rem;
   overflow-wrap: anywhere;
 }
 
 .review-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 
 .review-actions {

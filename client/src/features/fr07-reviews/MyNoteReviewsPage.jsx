@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api, { errorMessage } from "../../api/axios.js";
+import PageHero from "../../components/PageHero.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { formatDate } from "../../utils/format.js";
 import { Stars } from "./ReviewsSection.jsx";
@@ -84,8 +85,8 @@ export default function MyNoteReviewsPage() {
   }
 
   return (
-    <div>
-      <h1>Reviews</h1>
+    <div className="page-narrow">
+      <PageHero title="Reviews" subtitle="See what reviewers wrote and decide which reviews appear on your notes." />
 
       <div className="tabs">
         <button className={tab === "incoming" ? "active" : ""} onClick={() => setTab("incoming")}>
@@ -118,7 +119,7 @@ export default function MyNoteReviewsPage() {
       {loading && <p className="muted">Loading...</p>}
 
       {!loading && !error && reviews.length === 0 && (
-        <p className="muted">
+        <p className="muted empty-state">
           {tab === "incoming"
             ? `No ${filter} reviews on your notes.`
             : "You have not written any reviews yet. Open an approved note to review it."}
