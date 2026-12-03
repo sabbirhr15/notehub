@@ -33,6 +33,7 @@ export default function Navbar() {
         {user && <NavLink to="/saved">Saved</NavLink>}
         {user && <NavLink to="/my-reviews">My reviews</NavLink>}
         {user && <NavLink to="/points">Points</NavLink>}
+        {user && <NavLink to="/usage">Usage</NavLink>}
         {user && <NavLink to="/feedback">Feedback</NavLink>}
         {user && !isReviewer && <NavLink to="/reviewer-request">Become a reviewer</NavLink>}
         {isReviewer && <NavLink to="/review/queue">Approval queue</NavLink>}
