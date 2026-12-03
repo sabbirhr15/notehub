@@ -1,15 +1,16 @@
 // FR-2: Note Upload  (Owner: Member 2)
 // Route: /upload  (login required)
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import api, { errorMessage } from "../../api/axios.js";
 import PageHero from "../../components/PageHero.jsx";
 import MyUploads from "./MyUploads.jsx";
+import AiSummaryPanel from "../fr12-ai-summary/AiSummaryPanel.jsx";
 import "./upload.css";
 
 const MAX_SIZE = 10 * 1024 * 1024; // 10 MB, the server checks this again
 const ALLOWED_EXTENSIONS = [".pdf", ".png", ".jpg", ".jpeg", ".webp", ".docx", ".pptx"];
 
-const EMPTY_FORM = { title: "", subject: "", className: "", tags: "", description: "" };
+const EMPTY_FORM = { title: "", subject: "", className: "", tags: "", description: "", summary: "", community: "" };
 
 export default function UploadPage() {
   const [form, setForm] = useState(EMPTY_FORM);
@@ -19,6 +20,14 @@ export default function UploadPage() {
   const [busy, setBusy] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
   const fileInput = useRef(null);
+  const [communities, setCommunities] = useState([]); // FR-11: the ones this user has joined
+
+  useEffect(() => {
+    api
+      .get("/api/communities")
+      .then(({ data }) => setCommunities(data.communities.filter((c) => c.joined)))
+      .catch(() => setCommunities([])); // the community is optional, so upload still works
+  }, []);
 
   function handleChange(e) {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -141,6 +150,20 @@ export default function UploadPage() {
             <span className="form-hint">{form.description.length}/500 characters</span>
           </div>
 
+          {communities.length > 0 && (
+            <div className="form-group">
+              <label htmlFor="community">Community (optional)</label>
+              <select id="community" name="community" value={form.community} onChange={handleChange}>
+                <option value="">No community</option>
+                {communities.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
           <div className="form-group">
             <label htmlFor="file">File</label>
             <input
@@ -152,6 +175,14 @@ export default function UploadPage() {
             />
             <span className="form-hint">PDF, image (PNG, JPG, WEBP), Word (DOCX) or PowerPoint (PPTX). Up to 10 MB.</span>
           </div>
+
+          {/* FR-12: summary box with the AI button */}
+          <AiSummaryPanel
+            file={file}
+            summary={form.summary}
+            onSummary={(summary) => setForm((old) => ({ ...old, summary }))}
+            onTags={(tags) => setForm((old) => ({ ...old, tags: tags.join(", ") }))}
+          />
 
           <button type="submit" className="btn-primary" disabled={busy}>
             {busy ? "Uploading..." : "Upload note"}

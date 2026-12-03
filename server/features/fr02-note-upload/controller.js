@@ -1,6 +1,7 @@
 // FR-2: Note Upload  (Owner: Member 2)
 const multer = require("multer");
 const Note = require("../../models/Note");
+const Community = require("../../models/Community");
 const { saveFile, deleteFile } = require("../../config/gridfs");
 const { MAX_FILE_SIZE, checkNoteFile, mimeFor } = require("../../utils/noteFiles");
 const { toListItem } = require("../../utils/noteView");
@@ -34,6 +35,8 @@ async function createNote(req, res, next) {
     const subject = String(req.body.subject || "").trim();
     const className = String(req.body.className || "").trim();
     const description = String(req.body.description || "").trim();
+    const summary = String(req.body.summary || "").trim(); // FR-12: from the AI or written by hand
+    const community = String(req.body.community || "").trim(); // FR-11: optional
 
     if (!title) return badRequest(res, "Please enter a title");
     if (title.length > 120) return badRequest(res, "Title must be 120 characters or fewer");
@@ -42,6 +45,14 @@ async function createNote(req, res, next) {
     if (className.length > 80) return badRequest(res, "Class must be 80 characters or fewer");
     if (!description) return badRequest(res, "Please write a short description of the note");
     if (description.length > 500) return badRequest(res, "Description must be 500 characters or fewer");
+
+    if (summary.length > 1000) return badRequest(res, "Summary must be 1000 characters or fewer");
+    if (community) {
+      const joined =
+        /^[0-9a-fA-F]{24}$/.test(community) &&
+        (await Community.exists({ _id: community, members: req.user._id }));
+      if (!joined) return badRequest(res, "Join the community before uploading to it");
+    }
 
     if (file) {
       // Browsers send file names as raw bytes. This restores names in any language (for example Bangla).
@@ -62,6 +73,8 @@ async function createNote(req, res, next) {
         className,
         tags: parseTags(req.body.tags),
         description,
+        summary,
+        community: community || undefined,
         fileId,
         fileName: file.originalname,
         mimeType,
