@@ -1,0 +1,4 @@
+/* FR-12: AI summary panel inside the upload form */
+.ai-panel { padding: 14px; border: 1px dashed var(--border-strong); border-radius: 14px; }
+.ai-button { align-self: flex-start; }
+.ai-panel .alert { margin: 0; }
