@@ -3,6 +3,7 @@ const Note = require("../../models/Note");
 const Interaction = require("../../models/Interaction");
 const { openFileStream, getFileInfo } = require("../../config/gridfs");
 const { authorizeDownload } = require("../../services/downloadGate");
+const { changePoints, POINT_RULES } = require("../../services/points");
 const { toListItem, toDetail } = require("../../utils/noteView");
 
 const OBJECT_ID = /^[0-9a-fA-F]{24}$/;
@@ -87,6 +88,8 @@ async function likeNote(req, res, next) {
     }
 
     const updated = await Note.findByIdAndUpdate(note._id, { $inc: { likesCount: 1 } }, { new: true });
+    // The author earns points. A user can like a note only once, so this is paid only once.
+    await changePoints(idOf(note.author), POINT_RULES.LIKE_RECEIVED, "like_received", note._id);
     res.json({ liked: true, likesCount: updated.likesCount });
   } catch (err) {
     next(err);
@@ -153,21 +156,37 @@ function contentDisposition(fileName) {
   return `attachment; filename="${plain}"; filename*=UTF-8''${encoded}`;
 }
 
+// The author earns points the first time each user downloads the note. The unique key makes
+// the database refuse a second reward for the same user and note.
+async function rewardAuthor(user, note, recordId) {
+  try {
+    await Interaction.updateOne(
+      { _id: recordId },
+      { $set: { uniqueKey: Interaction.keyFor("download", user._id, note._id) } }
+    );
+  } catch (err) {
+    if (err.code === 11000) return;
+    throw err;
+  }
+  await changePoints(idOf(note.author), POINT_RULES.DOWNLOAD_RECEIVED, "download_received", note._id);
+}
+
 // GET /api/notes/:id/download  (login required)
 async function downloadNote(req, res, next) {
   try {
     const note = await loadNote(req);
     if (!note || !canView(req.user, note)) return notFound(res);
 
-    // Module 1: always allowed. FR-10 adds the download limit and point charge in this service.
-    const gate = await authorizeDownload(req.user, note);
-    if (!gate.allowed) {
-      return res.status(gate.status || 403).json({ message: gate.message || "Download not allowed" });
-    }
-
+    // Check the file first, so nobody is charged for a file that is missing.
     const info = await getFileInfo(note.fileId);
     if (!info) {
       return res.status(404).json({ message: "The file for this note could not be found" });
+    }
+
+    // FR-10: applies the free limit, charges points if needed and records the download.
+    const gate = await authorizeDownload(req.user, note);
+    if (!gate.allowed) {
+      return res.status(gate.status || 403).json({ message: gate.message || "Download not allowed" });
     }
 
     res.set({
@@ -177,20 +196,15 @@ async function downloadNote(req, res, next) {
     });
 
     const isOwner = idOf(note.author) === idOf(req.user._id);
-    // Record the download once the file has been sent completely.
+    // Count it for the note once the file has been sent completely.
     res.once("finish", () => {
-      Interaction.create({
-        user: req.user._id,
-        note: note._id,
-        type: "download",
-        pointsCharged: gate.charged || 0,
-      }).catch((err) => console.error("Could not log download:", err.message));
-
-      if (note.status === "approved" && !isOwner) {
-        Note.updateOne({ _id: note._id }, { $inc: { downloadsCount: 1 } }).catch((err) =>
-          console.error("Could not update download count:", err.message)
-        );
-      }
+      if (note.status !== "approved" || isOwner) return;
+      Note.updateOne({ _id: note._id }, { $inc: { downloadsCount: 1 } }).catch((err) =>
+        console.error("Could not update download count:", err.message)
+      );
+      rewardAuthor(req.user, note, gate.recordId).catch((err) =>
+        console.error("Could not give download points:", err.message)
+      );
     });
 
     const stream = openFileStream(note.fileId);
