@@ -1,9 +1,30 @@
 /* FR-3: styles for the browse page */
+
+/* the large search box inside the blue banner */
+.page-hero input.browse-search {
+  max-width: 640px;
+  min-height: 52px;
+  margin-top: 20px;
+  padding: 12px 22px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: #0f1f3d;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+}
+.page-hero input.browse-search::placeholder {
+  color: #4a5a78;
+}
+.page-hero input.browse-search:focus {
+  box-shadow: 0 0 0 4px rgba(125, 211, 252, 0.75);
+}
+
 .browse-clear {
-  margin: -8px 0 12px;
+  margin: -6px 0 14px;
 }
 
 .browse-count {
-  margin: 0 0 12px;
-  font-size: 0.9rem;
+  margin: 0 0 14px;
+  font-size: 0.92rem;
+  font-weight: 600;
 }

@@ -85,8 +85,37 @@ export default function NoteDetailsPage() {
     }
   }
 
+  // FR-10: shows what the next download will cost. Own and unapproved notes are always free.
+  const [usage, setUsage] = useState(null);
+  const countsTowardLimit = !!note && note.status === "approved" && !note.isOwner;
+
+  function loadUsage() {
+    if (!user) return Promise.resolve(null);
+    return api
+      .get("/api/usage")
+      .then(({ data }) => {
+        setUsage(data);
+        return data;
+      })
+      .catch(() => null); // the server still applies the limit
+  }
+
+  useEffect(() => {
+    loadUsage();
+  }, [id, user]);
+
   async function handleDownload() {
     setMessage(null);
+    if (countsTowardLimit) {
+      // Ask again for fresh numbers, then confirm before any points are spent.
+      const latest = await loadUsage();
+      if (latest && !latest.nextIsFree && latest.balance >= latest.cost) {
+        const ok = window.confirm(
+          `You have used your free downloads. Download for ${latest.cost} points? You have ${latest.balance}.`
+        );
+        if (!ok) return;
+      }
+    }
     setBusy(true);
     try {
       const response = await api.get(`/api/notes/${id}/download`, { responseType: "blob" });
@@ -100,6 +129,7 @@ export default function NoteDetailsPage() {
       link.click();
       link.remove();
       URL.revokeObjectURL(url);
+      loadUsage();
     } catch (err) {
       setMessage({ type: "error", text: await downloadErrorMessage(err) });
     } finally {
@@ -227,6 +257,13 @@ export default function NoteDetailsPage() {
                 <DownloadIcon />
                 Download file
               </button>
+              {usage && countsTowardLimit && (
+                <Link to="/usage" className="muted">
+                  {usage.nextIsFree
+                    ? `${Math.min(usage.day.remaining, usage.month.remaining)} free downloads left`
+                    : `Next download costs ${usage.cost} points`}
+                </Link>
+              )}
             </div>
           ) : (
             <p className="alert alert-info">
