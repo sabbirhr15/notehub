@@ -77,82 +77,88 @@ export default function BrowsePage() {
         />
       </PageHero>
 
-      <div className="toolbar">
-        <select value={filters.subject} onChange={(e) => changeFilter("subject", e.target.value)} aria-label="Subject">
-          <option value="">All subjects</option>
-          {options.subjects.map((s) => (
-            <option key={s} value={s}>
-              {s}
-            </option>
-          ))}
-        </select>
+      <div className="split split-filters">
+        <aside className="split-side browse-filters">
+          <div className="toolbar">
+            <select value={filters.subject} onChange={(e) => changeFilter("subject", e.target.value)} aria-label="Subject">
+              <option value="">All subjects</option>
+              {options.subjects.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
 
-        <select value={filters.className} onChange={(e) => changeFilter("className", e.target.value)} aria-label="Class">
-          <option value="">All classes</option>
-          {options.classNames.map((c) => (
-            <option key={c} value={c}>
-              {c}
-            </option>
-          ))}
-        </select>
+            <select value={filters.className} onChange={(e) => changeFilter("className", e.target.value)} aria-label="Class">
+              <option value="">All classes</option>
+              {options.classNames.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
 
-        <select value={filters.tag} onChange={(e) => changeFilter("tag", e.target.value)} aria-label="Tag">
-          <option value="">All tags</option>
-          {options.tags.map((t) => (
-            <option key={t} value={t}>
-              {t}
-            </option>
-          ))}
-        </select>
+            <select value={filters.tag} onChange={(e) => changeFilter("tag", e.target.value)} aria-label="Tag">
+              <option value="">All tags</option>
+              {options.tags.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </select>
 
-        <select value={filters.sort} onChange={(e) => changeFilter("sort", e.target.value)} aria-label="Sort by">
-          <option value="newest">Newest first</option>
-          <option value="likes">Most liked</option>
-          <option value="downloads">Most downloaded</option>
-        </select>
-      </div>
+            <select value={filters.sort} onChange={(e) => changeFilter("sort", e.target.value)} aria-label="Sort by">
+              <option value="newest">Newest first</option>
+              <option value="likes">Most liked</option>
+              <option value="downloads">Most downloaded</option>
+            </select>
+          </div>
 
-      {hasFilters && (
-        <p className="browse-clear">
-          <button onClick={clearAll}>Clear search and filters</button>
-        </p>
-      )}
+          {hasFilters && (
+            <p className="browse-clear">
+              <button onClick={clearAll}>Clear search and filters</button>
+            </p>
+          )}
+        </aside>
 
-      {error && <div className="alert alert-error">{error}</div>}
-      {loading && <p className="muted">Loading notes...</p>}
+        <div className="split-main">
+          {error && <div className="alert alert-error">{error}</div>}
+          {loading && <p className="muted">Loading notes...</p>}
 
-      {!loading && !error && (
-        <p className="muted browse-count">
-          {result.total} {result.total === 1 ? "note" : "notes"} found
-        </p>
-      )}
+          {!loading && !error && (
+            <p className="muted browse-count">
+              {result.total} {result.total === 1 ? "note" : "notes"} found
+            </p>
+          )}
 
-      {!loading && !error && result.notes.length === 0 && (
-        <p className="muted empty-state">No notes match. Try a different search or clear the filters.</p>
-      )}
+          {!loading && !error && result.notes.length === 0 && (
+            <p className="muted empty-state">No notes match. Try a different search or clear the filters.</p>
+          )}
 
-      <div className="note-grid">
-        {result.notes.map((note) => (
-          <NoteCard key={note.id} note={note} />
-        ))}
-      </div>
+          <div className="note-grid">
+            {result.notes.map((note) => (
+              <NoteCard key={note.id} note={note} />
+            ))}
+          </div>
 
-      {result.pages > 1 && (
-        <div className="pagination">
-          <button disabled={loading || result.page <= 1} onClick={() => setFilters({ ...filters, page: filters.page - 1 })}>
-            Previous
-          </button>
-          <span>
-            Page {result.page} of {result.pages}
-          </span>
-          <button
-            disabled={loading || result.page >= result.pages}
-            onClick={() => setFilters({ ...filters, page: filters.page + 1 })}
-          >
-            Next
-          </button>
+          {result.pages > 1 && (
+            <div className="pagination">
+              <button disabled={loading || result.page <= 1} onClick={() => setFilters({ ...filters, page: filters.page - 1 })}>
+                Previous
+              </button>
+              <span>
+                Page {result.page} of {result.pages}
+              </span>
+              <button
+                disabled={loading || result.page >= result.pages}
+                onClick={() => setFilters({ ...filters, page: filters.page + 1 })}
+              >
+                Next
+              </button>
+            </div>
+          )}
         </div>
-      )}
+      </div>
     </div>
   );
 }

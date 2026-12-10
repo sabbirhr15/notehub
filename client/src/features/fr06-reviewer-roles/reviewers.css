@@ -93,3 +93,12 @@
 
 .ok-text { color: var(--success); font-weight: 700; }
 .no-text { color: var(--danger); font-weight: 700; }
+
+/* two columns of people or requests on wide screens */
+@media (min-width: 1000px) {
+  .role-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}

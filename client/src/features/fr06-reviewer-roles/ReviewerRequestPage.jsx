@@ -78,7 +78,7 @@ export default function ReviewerRequestPage() {
   const pending = latest && latest.status === "pending";
 
   return (
-    <div className="page-narrow">
+    <div className="page-wide">
       <PageHero
         title="Become a reviewer"
         subtitle={`Reviewers check new notes and write reviews. You can ask to become one after you have ${data.required.uploads} approved notes and ${data.required.likes} likes.`}
@@ -93,43 +93,49 @@ export default function ReviewerRequestPage() {
         </div>
       ) : (
         <section className="card">
-          <h2 style={{ marginTop: 0 }}>Your progress</h2>
-          <div className="progress-list">
-            <Progress label="Approved notes" value={data.approvedUploads} target={data.required.uploads} />
-            <Progress label="Likes received" value={data.likesReceived} target={data.required.likes} />
-          </div>
-
-          {latest && (
-            <div className={`alert ${latest.status === "approved" ? "alert-success" : latest.status === "rejected" ? "alert-error" : "alert-info"}`}>
-              Your last request ({formatDate(latest.createdAt)}) is <strong>{latest.status}</strong>.
-              {latest.adminNote ? ` Admin: ${latest.adminNote}` : ""}
+          <div className="split split-even">
+            <div>
+              <h2 style={{ marginTop: 0 }}>Your progress</h2>
+              <div className="progress-list">
+                <Progress label="Approved notes" value={data.approvedUploads} target={data.required.uploads} />
+                <Progress label="Likes received" value={data.likesReceived} target={data.required.likes} />
+              </div>
             </div>
-          )}
 
-          {pending ? (
-            <p className="muted">Please wait for the admin to decide on your request.</p>
-          ) : data.eligible ? (
-            <form className="form" onSubmit={handleSubmit} style={{ maxWidth: "none" }}>
-              <div className="form-group">
-                <label htmlFor="rr-message">Why do you want to be a reviewer? (optional)</label>
-                <textarea
-                  id="rr-message"
-                  value={message}
-                  maxLength={300}
-                  onChange={(event) => setMessage(event.target.value)}
-                  placeholder="Tell the admin a little about yourself."
-                />
-                <span className="form-hint">{message.length}/300</span>
-              </div>
-              <div className="btn-row">
-                <button type="submit" className="btn-primary" disabled={busy}>
-                  {busy ? "Sending..." : "Send request"}
-                </button>
-              </div>
-            </form>
-          ) : (
-            <p className="muted">You can send a request as soon as both bars are full.</p>
-          )}
+            <div>
+              {latest && (
+                <div className={`alert ${latest.status === "approved" ? "alert-success" : latest.status === "rejected" ? "alert-error" : "alert-info"}`}>
+                  Your last request ({formatDate(latest.createdAt)}) is <strong>{latest.status}</strong>.
+                  {latest.adminNote ? ` Admin: ${latest.adminNote}` : ""}
+                </div>
+              )}
+
+              {pending ? (
+                <p className="muted">Please wait for the admin to decide on your request.</p>
+              ) : data.eligible ? (
+                <form className="form" onSubmit={handleSubmit} style={{ maxWidth: "none" }}>
+                  <div className="form-group">
+                    <label htmlFor="rr-message">Why do you want to be a reviewer? (optional)</label>
+                    <textarea
+                      id="rr-message"
+                      value={message}
+                      maxLength={300}
+                      onChange={(event) => setMessage(event.target.value)}
+                      placeholder="Tell the admin a little about yourself."
+                    />
+                    <span className="form-hint">{message.length}/300</span>
+                  </div>
+                  <div className="btn-row">
+                    <button type="submit" className="btn-primary" disabled={busy}>
+                      {busy ? "Sending..." : "Send request"}
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <p className="muted">You can send a request as soon as both bars are full.</p>
+              )}
+            </div>
+          </div>
         </section>
       )}
     </div>

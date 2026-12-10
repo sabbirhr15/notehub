@@ -28,3 +28,7 @@
   font-size: 0.92rem;
   font-weight: 600;
 }
+
+/* filters sit in a side column on wide screens (see .split in global.css) */
+.browse-filters .toolbar { margin-bottom: 12px; }
+.browse-filters .browse-clear { margin: 0; }
