@@ -52,66 +52,72 @@ export default function FeedbackPage() {
   }
 
   return (
-    <div className="page-narrow">
+    <div className="page-wide">
       <PageHero
         title="Feedback and suggestions"
         subtitle="Tell us what to improve, or report a problem. The admin reads every message."
       />
 
-      <form className="form card feedback-form" onSubmit={handleSubmit}>
-        {error && <div className="alert alert-error">{error}</div>}
-        {notice && <div className="alert alert-success">{notice}</div>}
+      <div className="split">
+        <div className="split-main">
+          <form className="form card feedback-form" onSubmit={handleSubmit}>
+            {error && <div className="alert alert-error">{error}</div>}
+            {notice && <div className="alert alert-success">{notice}</div>}
 
-        <div className="form-group">
-          <label htmlFor="fb-type">Type</label>
-          <select id="fb-type" value={type} onChange={(event) => setType(event.target.value)}>
-            {Object.entries(TYPE_LABELS).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="form-group">
-          <label htmlFor="fb-message">Your message</label>
-          <textarea
-            id="fb-message"
-            value={message}
-            maxLength={1000}
-            onChange={(event) => setMessage(event.target.value)}
-            placeholder="Write your idea or describe the problem..."
-          />
-          <span className="form-hint">10 to 1000 characters ({message.length}/1000)</span>
-        </div>
-
-        <div className="btn-row">
-          <button type="submit" className="btn-primary" disabled={busy}>
-            {busy ? "Sending..." : "Send feedback"}
-          </button>
-        </div>
-      </form>
-
-      <h2>Your previous feedback</h2>
-      {loading && <p className="muted">Loading...</p>}
-      {!loading && items.length === 0 && <p className="muted empty-state">You have not sent any feedback yet.</p>}
-
-      <div className="feedback-list">
-        {items.map((item) => (
-          <article key={item.id} className="feedback-item">
-            <div className="feedback-head">
-              <span className="badge badge-type">{TYPE_LABELS[item.type]}</span>
-              <span className={`badge badge-${item.status}`}>{item.status}</span>
-              <span className="muted">{formatDate(item.createdAt)}</span>
+            <div className="form-group">
+              <label htmlFor="fb-type">Type</label>
+              <select id="fb-type" value={type} onChange={(event) => setType(event.target.value)}>
+                {Object.entries(TYPE_LABELS).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
             </div>
-            <p className="feedback-message">{item.message}</p>
-            {item.adminNote && (
-              <p className="feedback-reply">
-                <strong>Admin:</strong> {item.adminNote}
-              </p>
-            )}
-          </article>
-        ))}
+
+            <div className="form-group">
+              <label htmlFor="fb-message">Your message</label>
+              <textarea
+                id="fb-message"
+                value={message}
+                maxLength={1000}
+                onChange={(event) => setMessage(event.target.value)}
+                placeholder="Write your idea or describe the problem..."
+              />
+              <span className="form-hint">10 to 1000 characters ({message.length}/1000)</span>
+            </div>
+
+            <div className="btn-row">
+              <button type="submit" className="btn-primary" disabled={busy}>
+                {busy ? "Sending..." : "Send feedback"}
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <aside className="split-side">
+          <h2>Your previous feedback</h2>
+          {loading && <p className="muted">Loading...</p>}
+          {!loading && items.length === 0 && <p className="muted empty-state">You have not sent any feedback yet.</p>}
+
+          <div className="feedback-list">
+            {items.map((item) => (
+              <article key={item.id} className="feedback-item">
+                <div className="feedback-head">
+                  <span className="badge badge-type">{TYPE_LABELS[item.type]}</span>
+                  <span className={`badge badge-${item.status}`}>{item.status}</span>
+                  <span className="muted">{formatDate(item.createdAt)}</span>
+                </div>
+                <p className="feedback-message">{item.message}</p>
+                {item.adminNote && (
+                  <p className="feedback-reply">
+                    <strong>Admin:</strong> {item.adminNote}
+                  </p>
+                )}
+              </article>
+            ))}
+          </div>
+        </aside>
       </div>
     </div>
   );

@@ -1,5 +1,5 @@
 /* FR-11: communities pages */
-.community-form { margin-bottom: 20px; }
+.community-form { margin-bottom: 0; }
 .community-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
 .community-card h3 { margin: 10px 0 4px; overflow-wrap: anywhere; }
 .community-card p { overflow-wrap: anywhere; }

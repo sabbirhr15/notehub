@@ -89,108 +89,117 @@ export default function UploadPage() {
         subtitle="Share your study note. A reviewer checks it, and you earn points when it is approved."
       />
 
-      <div className="card">
-        {error && <div className="alert alert-error">{error}</div>}
-        {success && <div className="alert alert-success">{success}</div>}
+      <div className="split">
+        <div className="split-main">
+          <div className="card">
+            {error && <div className="alert alert-error">{error}</div>}
+            {success && <div className="alert alert-success">{success}</div>}
 
-        <form className="form" onSubmit={handleSubmit} noValidate>
-          <div className="form-group">
-            <label htmlFor="title">Title</label>
-            <input id="title" name="title" type="text" maxLength={120} value={form.title} onChange={handleChange} />
+            <form className="form" onSubmit={handleSubmit} noValidate>
+              <div className="form-group">
+                <label htmlFor="title">Title</label>
+                <input id="title" name="title" type="text" maxLength={120} value={form.title} onChange={handleChange} />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="subject">Subject</label>
+                <input
+                  id="subject"
+                  name="subject"
+                  type="text"
+                  maxLength={80}
+                  placeholder="For example: Data Structures"
+                  value={form.subject}
+                  onChange={handleChange}
+                />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="className">Class (optional)</label>
+                <input
+                  id="className"
+                  name="className"
+                  type="text"
+                  maxLength={80}
+                  placeholder="For example: Batch 62, Section A"
+                  value={form.className}
+                  onChange={handleChange}
+                />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="tags">Tags (optional)</label>
+                <input
+                  id="tags"
+                  name="tags"
+                  type="text"
+                  placeholder="Separate with commas: arrays, sorting, midterm"
+                  value={form.tags}
+                  onChange={handleChange}
+                />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="description">Short description</label>
+                <textarea
+                  id="description"
+                  name="description"
+                  maxLength={500}
+                  placeholder="What is in this note? Anyone can read this without downloading the file."
+                  value={form.description}
+                  onChange={handleChange}
+                />
+                <span className="form-hint">{form.description.length}/500 characters</span>
+              </div>
+
+              {communities.length > 0 && (
+                <div className="form-group">
+                  <label htmlFor="community">Community (optional)</label>
+                  <select id="community" name="community" value={form.community} onChange={handleChange}>
+                    <option value="">No community</option>
+                    {communities.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                  <span className="form-hint">
+                    Choose a community and this note will appear only inside that community, not in the main Browse feed.
+                  </span>
+                </div>
+              )}
+
+              <div className="form-group">
+                <label htmlFor="file">File</label>
+                <input
+                  id="file"
+                  ref={fileInput}
+                  type="file"
+                  accept={ALLOWED_EXTENSIONS.join(",")}
+                  onChange={handleFile}
+                />
+                <span className="form-hint">PDF, image (PNG, JPG, WEBP), Word (DOCX) or PowerPoint (PPTX). Up to 10 MB.</span>
+              </div>
+
+              {/* FR-12: summary box with the AI button */}
+              <AiSummaryPanel
+                file={file}
+                summary={form.summary}
+                onSummary={(summary) => setForm((old) => ({ ...old, summary }))}
+                onTags={(tags) => setForm((old) => ({ ...old, tags: tags.join(", ") }))}
+              />
+
+              <button type="submit" className="btn-primary" disabled={busy}>
+                {busy ? "Uploading..." : "Upload note"}
+              </button>
+            </form>
           </div>
+        </div>
 
-          <div className="form-group">
-            <label htmlFor="subject">Subject</label>
-            <input
-              id="subject"
-              name="subject"
-              type="text"
-              maxLength={80}
-              placeholder="For example: Data Structures"
-              value={form.subject}
-              onChange={handleChange}
-            />
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="className">Class (optional)</label>
-            <input
-              id="className"
-              name="className"
-              type="text"
-              maxLength={80}
-              placeholder="For example: Batch 62, Section A"
-              value={form.className}
-              onChange={handleChange}
-            />
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="tags">Tags (optional)</label>
-            <input
-              id="tags"
-              name="tags"
-              type="text"
-              placeholder="Separate with commas: arrays, sorting, midterm"
-              value={form.tags}
-              onChange={handleChange}
-            />
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="description">Short description</label>
-            <textarea
-              id="description"
-              name="description"
-              maxLength={500}
-              placeholder="What is in this note? Anyone can read this without downloading the file."
-              value={form.description}
-              onChange={handleChange}
-            />
-            <span className="form-hint">{form.description.length}/500 characters</span>
-          </div>
-
-          {communities.length > 0 && (
-            <div className="form-group">
-              <label htmlFor="community">Community (optional)</label>
-              <select id="community" name="community" value={form.community} onChange={handleChange}>
-                <option value="">No community</option>
-                {communities.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
-
-          <div className="form-group">
-            <label htmlFor="file">File</label>
-            <input
-              id="file"
-              ref={fileInput}
-              type="file"
-              accept={ALLOWED_EXTENSIONS.join(",")}
-              onChange={handleFile}
-            />
-            <span className="form-hint">PDF, image (PNG, JPG, WEBP), Word (DOCX) or PowerPoint (PPTX). Up to 10 MB.</span>
-          </div>
-
-          {/* FR-12: summary box with the AI button */}
-          <AiSummaryPanel
-            file={file}
-            summary={form.summary}
-            onSummary={(summary) => setForm((old) => ({ ...old, summary }))}
-            onTags={(tags) => setForm((old) => ({ ...old, tags: tags.join(", ") }))}
-          />
-
-          <button type="submit" className="btn-primary" disabled={busy}>
-            {busy ? "Uploading..." : "Upload note"}
-          </button>
-        </form>
+        <aside className="split-side">
+          <MyUploads refreshKey={refreshKey} />
+        </aside>
       </div>
-
-      <MyUploads refreshKey={refreshKey} />
     </div>
   );
 }

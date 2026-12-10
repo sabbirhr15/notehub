@@ -155,7 +155,7 @@ export default function ApprovalQueuePage() {
   }
 
   return (
-    <div className="page-narrow">
+    <div className="page-wide">
       <PageHero
         title="Note approval queue"
         subtitle="Check each new note, then approve it or decline it with a reason. You cannot approve your own notes, so they do not appear here."

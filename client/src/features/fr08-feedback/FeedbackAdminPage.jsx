@@ -93,7 +93,7 @@ export default function FeedbackAdminPage() {
   }
 
   return (
-    <div className="page-narrow">
+    <div className="page-wide">
       <PageHero
         title={`All feedback${data ? ` (${data.newCount} new)` : ""}`}
         subtitle="Read what users sent, set a status and write a short answer."
@@ -123,7 +123,7 @@ export default function FeedbackAdminPage() {
       {data && data.feedback.length === 0 && !loading && <p className="muted empty-state">No feedback found.</p>}
 
       {data && (
-        <div className="feedback-list">
+        <div className="feedback-list feedback-list-wide">
           {data.feedback.map((item) => (
             // key includes updatedAt, so the row resets after a save
             <AdminRow key={`${item.id}-${item.updatedAt}`} item={item} onSave={handleSave} saving={saving} />
