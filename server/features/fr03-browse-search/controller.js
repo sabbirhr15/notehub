@@ -2,6 +2,9 @@
 const Note = require("../../models/Note");
 const { toListItem } = require("../../utils/noteView");
 
+// Notes uploaded to a community (FR-11) are shown only inside that community, never in this feed.
+const FEED = { status: "approved", community: null };
+
 // Makes user text safe to use inside a regular expression ("c++" must not break the search).
 function escapeRegex(text) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -14,13 +17,13 @@ const SORTS = {
 };
 
 // GET /api/browse?q=&subject=&className=&tag=&sort=&page=&limit=   (public)
-// Only approved notes are ever returned.
+// Only approved notes that are not in a community are returned.
 async function browseNotes(req, res, next) {
   try {
     const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
     const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 12, 1), 50);
 
-    const filter = { status: "approved" };
+    const filter = { ...FEED };
 
     const q = String(req.query.q || "").trim().slice(0, 100);
     if (q) {
@@ -69,7 +72,7 @@ async function browseNotes(req, res, next) {
 // GET /api/browse/filters  (the values shown in the filter dropdowns)
 async function getFilterOptions(req, res, next) {
   try {
-    const approved = { status: "approved" };
+    const approved = FEED;
     const [subjects, classNames, tags] = await Promise.all([
       Note.distinct("subject", approved),
       Note.distinct("className", approved),

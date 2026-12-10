@@ -34,63 +34,67 @@ export default function PointsPage() {
   }, [page]);
 
   return (
-    <div className="page-narrow">
+    <div className="page-wide">
       <PageHero title="My points" subtitle="Share good notes and reviews to earn points." />
       {error && <div className="alert alert-error">{error}</div>}
       {!data && !error && <p className="muted">Loading...</p>}
 
       {data && (
-        <>
-          <div className="points-stats">
-            <div className="card"><span>Balance</span><strong>{data.balance}</strong></div>
-            <div className="card"><span>Total earned</span><strong>{data.earned}</strong></div>
-            <div className="card"><span>Total spent</span><strong>{data.spent}</strong></div>
+        <div className="split">
+          <div className="split-main">
+            <div className="points-stats">
+              <div className="card"><span>Balance</span><strong>{data.balance}</strong></div>
+              <div className="card"><span>Total earned</span><strong>{data.earned}</strong></div>
+              <div className="card"><span>Total spent</span><strong>{data.spent}</strong></div>
+            </div>
+
+            <div className="card points-rules">
+              <strong>How points work</strong>
+              <ul>
+                <li>Note approved: +{data.rules.noteApproved}</li>
+                <li>Like received: +{data.rules.likeReceived}</li>
+                <li>Download received (once per user): +{data.rules.downloadReceived}</li>
+                <li>Review approved: +{data.rules.reviewApproved}</li>
+                <li>
+                  Download after the <Link to="/usage">free limit</Link>: -{data.rules.downloadCost}
+                </li>
+              </ul>
+            </div>
           </div>
 
-          <div className="card points-rules">
-            <strong>How points work</strong>
-            <ul>
-              <li>Note approved: +{data.rules.noteApproved}</li>
-              <li>Like received: +{data.rules.likeReceived}</li>
-              <li>Download received (once per user): +{data.rules.downloadReceived}</li>
-              <li>Review approved: +{data.rules.reviewApproved}</li>
-              <li>
-                Download after the <Link to="/usage">free limit</Link>: -{data.rules.downloadCost}
-              </li>
-            </ul>
-          </div>
-
-          <h2>History</h2>
-          {data.transactions.length === 0 && <p className="muted empty-state">No points yet.</p>}
-          <div className="points-list">
-            {data.transactions.map((item) => (
-              <div key={item.id} className="points-row">
-                <div>
-                  <strong>{REASONS[item.reason] || item.reason}</strong>
-                  <div className="muted">
-                    {item.noteId && <Link to={`/notes/${item.noteId}`}>{item.noteTitle}</Link>}
-                    {item.noteId ? " | " : ""}
-                    {formatDate(item.createdAt)}
+          <aside className="split-side">
+            <h2>History</h2>
+            {data.transactions.length === 0 && <p className="muted empty-state">No points yet.</p>}
+            <div className="points-list">
+              {data.transactions.map((item) => (
+                <div key={item.id} className="points-row">
+                  <div>
+                    <strong>{REASONS[item.reason] || item.reason}</strong>
+                    <div className="muted">
+                      {item.noteId && <Link to={`/notes/${item.noteId}`}>{item.noteTitle}</Link>}
+                      {item.noteId ? " | " : ""}
+                      {formatDate(item.createdAt)}
+                    </div>
+                  </div>
+                  <div className="points-amount">
+                    <strong className={item.amount > 0 ? "points-plus" : "points-minus"}>
+                      {item.amount > 0 ? `+${item.amount}` : item.amount}
+                    </strong>
+                    <span className="muted">Balance {item.balanceAfter}</span>
                   </div>
                 </div>
-                <div className="points-amount">
-                  <strong className={item.amount > 0 ? "points-plus" : "points-minus"}>
-                    {item.amount > 0 ? `+${item.amount}` : item.amount}
-                  </strong>
-                  <span className="muted">Balance {item.balanceAfter}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {data.pages > 1 && (
-            <div className="pagination">
-              <button disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</button>
-              <span>Page {data.page} of {data.pages}</span>
-              <button disabled={page >= data.pages} onClick={() => setPage(page + 1)}>Next</button>
+              ))}
             </div>
-          )}
-        </>
+
+            {data.pages > 1 && (
+              <div className="pagination">
+                <button disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</button>
+                <span>Page {data.page} of {data.pages}</span>
+                <button disabled={page >= data.pages} onClick={() => setPage(page + 1)}>Next</button>
+              </div>
+            )}
+          </aside>
+        </div>
       )}
     </div>
   );

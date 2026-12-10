@@ -119,7 +119,7 @@ export default function ManageReviewersPage() {
   }
 
   return (
-    <div className="page-narrow">
+    <div className="page-wide">
       <PageHero
         title="Reviewer management"
         subtitle="Answer reviewer requests and manage who can review notes."
