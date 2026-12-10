@@ -68,8 +68,30 @@ a:hover { text-decoration: underline; }
 h1 { margin: 0 0 16px; font-size: 1.8rem; font-weight: 800; letter-spacing: -0.4px; }
 h2 { margin: 28px 0 14px; font-size: 1.25rem; font-weight: 700; }
 
-.container { max-width: 1140px; margin: 0 auto; padding: 24px 18px 56px; }
+.container { max-width: 1360px; margin: 0 auto; padding: 24px 18px 56px; }
 .page-narrow { max-width: 840px; margin: 0 auto; }
+.page-wide { max-width: none; margin: 0 auto; }
+
+/* ---------- Two-column layout: main content and a side column ----------
+   Wrap the two parts in <div className="split"> with .split-main and .split-side children.
+   On screens narrower than 1000px the columns stack. The side column stays in view while scrolling. */
+.split { display: grid; gap: 24px; align-items: start; }
+.split > * { min-width: 0; }
+.split h2:first-child { margin-top: 0; }
+@media (min-width: 1000px) {
+  .split { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  .split-even { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .split-filters { grid-template-columns: 270px minmax(0, 1fr); }
+  .split-side {
+    position: sticky;
+    top: 84px;
+    max-height: calc(100vh - 104px);
+    overflow-y: auto;
+    padding: 4px 6px 8px 4px;
+    margin: -4px -6px -8px -4px;
+    scrollbar-width: thin;
+  }
+}
 
 /* ---------- Buttons ---------- */
 button {
