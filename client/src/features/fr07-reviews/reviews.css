@@ -94,3 +94,15 @@
 .review-actions {
   margin-top: 4px;
 }
+
+/* inside the side column of the note details page */
+.split-side .reviews-section { margin-top: 0; }
+
+/* two columns of reviews on the My reviews page */
+@media (min-width: 1000px) {
+  .page-wide .review-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}

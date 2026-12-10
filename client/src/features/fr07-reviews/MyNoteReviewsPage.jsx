@@ -85,7 +85,7 @@ export default function MyNoteReviewsPage() {
   }
 
   return (
-    <div className="page-narrow">
+    <div className="page-wide">
       <PageHero title="Reviews" subtitle="See what reviewers wrote and decide which reviews appear on your notes." />
 
       <div className="tabs">

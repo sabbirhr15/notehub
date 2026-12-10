@@ -40,41 +40,45 @@ export default function UsagePage() {
   }, []);
 
   return (
-    <div className="page-narrow">
+    <div className="page-wide">
       <PageHero title="Download limits" subtitle="Free downloads reset every day and every month." />
       {error && <div className="alert alert-error">{error}</div>}
       {!data && !error && <p className="muted">Loading...</p>}
 
       {data && (
-        <>
-          <div className="usage-grid">
-            <Meter label="Today" box={data.day} />
-            <Meter label="This month" box={data.month} />
+        <div className="split">
+          <div className="split-main">
+            <div className="usage-grid">
+              <Meter label="Today" box={data.day} />
+              <Meter label="This month" box={data.month} />
+            </div>
+
+            <div className={`alert ${data.nextIsFree ? "alert-success" : "alert-info"}`}>
+              {data.nextIsFree
+                ? "Your next download is free."
+                : `Your next download costs ${data.cost} points.`}{" "}
+              You have {data.balance} points. <Link to="/points">See point history</Link>
+            </div>
           </div>
 
-          <div className={`alert ${data.nextIsFree ? "alert-success" : "alert-info"}`}>
-            {data.nextIsFree
-              ? "Your next download is free."
-              : `Your next download costs ${data.cost} points.`}{" "}
-            You have {data.balance} points. <Link to="/points">See point history</Link>
-          </div>
-
-          <h2>Recent downloads</h2>
-          {data.recent.length === 0 && <p className="muted empty-state">You have not downloaded anything yet.</p>}
-          <div className="usage-list">
-            {data.recent.map((item) => (
-              <div key={item.id} className="usage-row">
-                <div>
-                  <Link to={`/notes/${item.noteId}`}>{item.title}</Link>
-                  <div className="muted">{formatDate(item.createdAt)}</div>
+          <aside className="split-side">
+            <h2>Recent downloads</h2>
+            {data.recent.length === 0 && <p className="muted empty-state">You have not downloaded anything yet.</p>}
+            <div className="usage-list">
+              {data.recent.map((item) => (
+                <div key={item.id} className="usage-row">
+                  <div>
+                    <Link to={`/notes/${item.noteId}`}>{item.title}</Link>
+                    <div className="muted">{formatDate(item.createdAt)}</div>
+                  </div>
+                  <span className={`badge ${item.charged ? "badge-pending" : "badge-approved"}`}>
+                    {item.charged ? `-${item.charged} points` : item.counted ? "Free" : "Not counted"}
+                  </span>
                 </div>
-                <span className={`badge ${item.charged ? "badge-pending" : "badge-approved"}`}>
-                  {item.charged ? `-${item.charged} points` : item.counted ? "Free" : "Not counted"}
-                </span>
-              </div>
-            ))}
-          </div>
-        </>
+              ))}
+            </div>
+          </aside>
+        </div>
       )}
     </div>
   );
