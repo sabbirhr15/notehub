@@ -19,6 +19,7 @@ function publicUser(user) {
     email: user.email,
     role: user.role,
     pointsBalance: user.pointsBalance,
+    avatarVersion: user.avatarVersion || 0,
   };
 }
 

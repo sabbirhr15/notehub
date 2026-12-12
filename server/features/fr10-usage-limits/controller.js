@@ -25,6 +25,7 @@ async function getUsage(req, res, next) {
       cost: POINT_RULES.DOWNLOAD_COST,
       balance: req.user.pointsBalance,
       nextIsFree: used.nextIsFree,
+      bonus: req.user.bonusDownloads || 0,
       recent: rows
         .filter((row) => row.note)
         .map((row) => ({
@@ -33,6 +34,7 @@ async function getUsage(req, res, next) {
           title: row.note.title,
           charged: row.pointsCharged,
           counted: !!row.counted,
+          usedBonus: !!row.usedBonus,
           createdAt: row.createdAt,
         })),
     });
