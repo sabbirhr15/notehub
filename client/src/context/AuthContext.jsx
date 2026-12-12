@@ -22,13 +22,26 @@ export function AuthProvider({ children }) {
     setUser(userData);
   }
 
+  // Updates the saved user (for example after a name or photo change) without logging in again.
+  function updateUser(changes) {
+    setUser((current) => {
+      const next = { ...current, ...changes };
+      try {
+        localStorage.setItem("notehub_user", JSON.stringify(next));
+      } catch (e) {
+        // storage not available, the page still shows the new value
+      }
+      return next;
+    });
+  }
+
   function logout() {
     localStorage.removeItem("notehub_token");
     localStorage.removeItem("notehub_user");
     setUser(null);
   }
 
-  return <AuthContext.Provider value={{ user, login, logout }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ user, login, logout, updateUser }}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {
