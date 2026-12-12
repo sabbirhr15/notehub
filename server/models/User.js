@@ -8,6 +8,12 @@ const userSchema = new mongoose.Schema(
     role: { type: String, enum: ["member", "reviewer", "admin"], default: "member" },
     // Cached balance. The PointTransaction ledger is the source of truth.
     pointsBalance: { type: Number, default: 0, min: 0 },
+    // Profile photo: the image itself is in the Avatar collection, so normal user queries stay small.
+    // avatarVersion is 0 when there is no photo, otherwise the time it was set (used to refresh caches).
+    avatarVersion: { type: Number, default: 0 },
+    // Rewards Shop: extra free downloads bought with points, and badge titles the user owns.
+    bonusDownloads: { type: Number, default: 0, min: 0 },
+    badges: [{ type: String }],
   },
   { timestamps: true }
 );
