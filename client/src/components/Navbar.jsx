@@ -30,18 +30,20 @@ export default function Navbar() {
       <div className="nav-links">
         <NavLink to="/" end>Browse</NavLink>
         <NavLink to="/communities">Communities</NavLink>
-        {user && <NavLink to="/upload">Upload</NavLink>}
-        {user && <NavLink to="/saved">Saved</NavLink>}
-        {user && <NavLink to="/my-reviews">My reviews</NavLink>}
-        {user && <NavLink to="/points">Points</NavLink>}
-        {user && <NavLink to="/usage">Usage</NavLink>}
-        {user && <NavLink to="/rewards">Rewards</NavLink>}
+        {/* Admins manage and observe the platform, so they skip the personal pages. */}
+        {user && !isAdmin && <NavLink to="/upload">Upload</NavLink>}
+        {user && !isAdmin && <NavLink to="/saved">Saved</NavLink>}
+        {user && !isAdmin && <NavLink to="/my-reviews">My reviews</NavLink>}
+        {user && !isAdmin && <NavLink to="/points">Points</NavLink>}
+        {user && !isAdmin && <NavLink to="/usage">Usage</NavLink>}
+        {user && !isAdmin && <NavLink to="/rewards">Rewards</NavLink>}
         {user && <NavLink to="/leaderboard">Leaderboard</NavLink>}
-        {user && <NavLink to="/feedback">Feedback</NavLink>}
+        {user && !isAdmin && <NavLink to="/feedback">Feedback</NavLink>}
         {user && !isReviewer && <NavLink to="/reviewer-request">Become a reviewer</NavLink>}
         {isReviewer && <NavLink to="/review/queue">Approval queue</NavLink>}
         {isAdmin && <NavLink to="/admin/reviewers">Reviewers</NavLink>}
         {isAdmin && <NavLink to="/admin/feedback">All feedback</NavLink>}
+        {isAdmin && <NavLink to="/admin/rewards">Manage rewards</NavLink>}
       </div>
 
       <div className="nav-user">
