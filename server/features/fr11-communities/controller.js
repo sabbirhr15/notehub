@@ -84,7 +84,7 @@ async function getOne(req, res, next) {
     const notes = await Note.find({ community: community._id, status: "approved" })
       .sort({ createdAt: -1 })
       .limit(50)
-      .populate("author", "name");
+      .populate("author", "name avatarVersion");
 
     res.json({
       community: toCommunity(community, req.user._id, await countNotes(community._id)),

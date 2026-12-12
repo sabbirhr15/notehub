@@ -1,13 +1,13 @@
 import { Link } from "react-router-dom";
 import { fileKindLabel, formatDate } from "../utils/format.js";
 import { DownloadIcon, HeartIcon } from "./Icons.jsx";
+import Avatar from "./Avatar.jsx";
 import "../styles/cards.css";
 
 // One note in a list. Used by Browse (FR-3), Saved notes (FR-4) and My uploads (FR-2).
 export default function NoteCard({ note, showStatus = false }) {
   const shortDescription =
     note.description.length > 140 ? `${note.description.slice(0, 140)}...` : note.description;
-  const authorInitial = (note.authorName || "?").charAt(0).toUpperCase();
 
   return (
     <article className="note-card">
@@ -38,9 +38,9 @@ export default function NoteCard({ note, showStatus = false }) {
       )}
 
       <div className="note-card-footer">
-        <span className="avatar" aria-hidden="true">{authorInitial}</span>
+        <Avatar user={{ id: note.authorId, name: note.authorName, avatarVersion: note.authorAvatar }} />
         <span className="note-card-author">
-          <strong>{note.authorName}</strong>
+          <strong>{note.authorId ? <Link to={`/users/${note.authorId}`}>{note.authorName}</Link> : note.authorName}</strong>
           <span>{formatDate(note.createdAt)}</span>
         </span>
         <span className="note-card-stat" title="Likes">

@@ -102,7 +102,7 @@ async function listMine(req, res, next) {
   try {
     const notes = await Note.find({ author: req.user._id })
       .sort({ createdAt: -1 })
-      .populate("author", "name");
+      .populate("author", "name avatarVersion");
 
     res.json({
       notes: notes.map((note) => ({ ...toListItem(note), declineReason: note.declineReason || "" })),

@@ -43,7 +43,7 @@ async function listQueue(req, res, next) {
         .sort(sort)
         .skip((page - 1) * limit)
         .limit(limit)
-        .populate("author", "name")
+        .populate("author", "name avatarVersion")
         .populate("reviewedBy", "name"),
       Note.countDocuments({ status: "pending", author: { $ne: req.user._id } }),
     ]);
@@ -82,7 +82,7 @@ async function approveNote(req, res, next) {
       { _id: req.params.id, status: "pending", author: { $ne: req.user._id } },
       { status: "approved", reviewedBy: req.user._id, reviewedAt: new Date(), $unset: { declineReason: "" } },
       { new: true }
-    ).populate("author", "name");
+    ).populate("author", "name avatarVersion");
 
     if (!note) return explainFailure(req, res);
 
@@ -109,7 +109,7 @@ async function declineNote(req, res, next) {
       { _id: req.params.id, status: "pending", author: { $ne: req.user._id } },
       { status: "declined", declineReason: reason, reviewedBy: req.user._id, reviewedAt: new Date() },
       { new: true }
-    ).populate("author", "name");
+    ).populate("author", "name avatarVersion");
 
     if (!note) return explainFailure(req, res);
 
