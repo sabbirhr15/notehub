@@ -16,6 +16,11 @@ import PointsPage from "./features/fr09-points/PointsPage.jsx";
 import UsagePage from "./features/fr10-usage-limits/UsagePage.jsx";
 import CommunitiesPage from "./features/fr11-communities/CommunitiesPage.jsx";
 import CommunityDetailPage from "./features/fr11-communities/CommunityDetailPage.jsx";
+import ProfilePage from "./features/ex1-profile/ProfilePage.jsx";
+import RewardsPage from "./features/ex2-rewards/RewardsPage.jsx";
+import MyRewardsPage from "./features/ex2-rewards/MyRewardsPage.jsx";
+import AdminRewardsPage from "./features/ex2-rewards/AdminRewardsPage.jsx";
+import LeaderboardPage from "./features/ex3-leaderboard/LeaderboardPage.jsx";
 
 export const routes = [
   // FR-1
@@ -46,5 +51,11 @@ export const routes = [
   // FR-11
   { path: "/communities", element: <CommunitiesPage />, access: "any" },
   { path: "/communities/:id", element: <CommunityDetailPage />, access: "any" },
+  // Extra features
+  { path: "/users/:id", element: <ProfilePage /> },
+  { path: "/rewards", element: <RewardsPage />, access: "any" },
+  { path: "/my-rewards", element: <MyRewardsPage />, access: "any" },
+  { path: "/admin/rewards", element: <AdminRewardsPage />, access: ["admin"] },
+  { path: "/leaderboard", element: <LeaderboardPage />, access: "any" },
   // FR-12 has no page. Its AiSummaryPanel is used inside the upload form (FR-2).
 ];

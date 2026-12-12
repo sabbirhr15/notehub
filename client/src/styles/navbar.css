@@ -60,7 +60,9 @@
   background: var(--soft);
 }
 
-.nav-profile { display: flex; align-items: center; gap: 8px; }
+.nav-profile { display: flex; align-items: center; gap: 8px; color: var(--text); }
+.nav-profile:hover { text-decoration: none; }
+.nav-profile:hover .nav-name strong { color: var(--link); }
 .nav-name { display: flex; flex-direction: column; line-height: 1.25; font-size: 0.86rem; }
 .nav-name small { color: var(--muted); text-transform: capitalize; }
 
@@ -93,6 +95,12 @@
 /* Laptop screens: show only the avatar, so the admin links fit in one row */
 @media (max-width: 1400px) {
   .nav-name { display: none; }
+}
+
+/* Many links (admin): a little tighter, so they stay in one row on a 1440 px screen */
+@media (max-width: 1520px) {
+  .nav-links { gap: 1px; }
+  .nav-links a { padding: 7px 6px; font-size: 0.8rem; }
 }
 
 /* Small screens: one swipeable row of links, so the menu does not cover the page */

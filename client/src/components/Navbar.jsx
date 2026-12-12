@@ -2,6 +2,7 @@ import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import ThemeToggle from "./ThemeToggle.jsx";
 import { LogoIcon } from "./Icons.jsx";
+import Avatar from "./Avatar.jsx";
 import "../styles/navbar.css";
 
 export default function Navbar() {
@@ -34,6 +35,8 @@ export default function Navbar() {
         {user && <NavLink to="/my-reviews">My reviews</NavLink>}
         {user && <NavLink to="/points">Points</NavLink>}
         {user && <NavLink to="/usage">Usage</NavLink>}
+        {user && <NavLink to="/rewards">Rewards</NavLink>}
+        {user && <NavLink to="/leaderboard">Leaderboard</NavLink>}
         {user && <NavLink to="/feedback">Feedback</NavLink>}
         {user && !isReviewer && <NavLink to="/reviewer-request">Become a reviewer</NavLink>}
         {isReviewer && <NavLink to="/review/queue">Approval queue</NavLink>}
@@ -45,13 +48,13 @@ export default function Navbar() {
         <ThemeToggle />
         {user ? (
           <>
-            <span className="nav-profile">
-              <span className="avatar" aria-hidden="true">{user.name.charAt(0).toUpperCase()}</span>
+            <Link to={`/users/${user.id}`} className="nav-profile" title="My profile">
+              <Avatar user={user} />
               <span className="nav-name">
                 <strong>{user.name}</strong>
                 <small>{user.role}</small>
               </span>
-            </span>
+            </Link>
             <button onClick={handleLogout}>Log out</button>
           </>
         ) : (
