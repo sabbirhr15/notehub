@@ -1,0 +1,12 @@
+/* Profile photo or letter avatar. The size is set by the Avatar component. */
+.avatar-img { object-fit: cover; background: var(--soft); }
+
+/* A badge title the user bought in the Rewards shop (profile, leaderboard) */
+.profile-badge {
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: var(--gradient);
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 700;
+}

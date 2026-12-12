@@ -1,11 +1,13 @@
 // Decides whether a user may download a note right now, records the download and charges points.
-// FR-10: 5 downloads per day and 30 per month are free. After that each one costs 10 points.
+// FR-10: 5 downloads per day and 30 per month are free. After that a bonus download (Rewards Shop)
+// is used if the user has one, otherwise each download costs 10 points.
 // Downloading your own note, or a note that is not approved yet (a reviewer checking it), is free
 // and is not counted. Days and months follow Bangladesh time.
 //
 // authorizeDownload returns { allowed: true, charged, recordId }
 //                        or { allowed: false, status: 403, message }
 const Interaction = require("../models/Interaction");
+const User = require("../models/User");
 const { POINT_RULES, changePoints } = require("./points");
 
 const LIMITS = { DAY: 5, MONTH: 30 };
@@ -51,9 +53,18 @@ function authorizeDownload(user, note) {
     const counted = note.status === "approved" && authorId !== String(user._id);
 
     let charged = 0;
+    let usedBonus = false;
     if (counted) {
       const used = await usageOf(user._id);
       if (!used.nextIsFree) {
+        // Bonus downloads from the Rewards Shop are used first. Only then are points charged.
+        const bonus = await User.findOneAndUpdate(
+          { _id: user._id, bonusDownloads: { $gt: 0 } },
+          { $inc: { bonusDownloads: -1 } }
+        );
+        usedBonus = !!bonus;
+      }
+      if (!used.nextIsFree && !usedBonus) {
         const balance = await changePoints(user._id, -POINT_RULES.DOWNLOAD_COST, "download_charge", note._id);
         if (balance === null) {
           return {
@@ -72,6 +83,7 @@ function authorizeDownload(user, note) {
       type: "download",
       pointsCharged: charged,
       counted,
+      usedBonus,
     });
     return { allowed: true, charged, recordId: record._id };
   });

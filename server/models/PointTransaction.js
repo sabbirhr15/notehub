@@ -16,6 +16,8 @@ const pointTransactionSchema = new mongoose.Schema(
         "view_charge",
         "download_charge",
         "course_purchase",
+        "reward_redeemed",
+        "reward_refund",
         "admin_adjustment",
       ],
     },

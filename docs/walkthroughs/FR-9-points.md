@@ -9,3 +9,6 @@
 Likes and downloads made before this module did not give points.
 
 **Try it:** upload a note, approve it from another account, like it from a third, then open Points.
+
+
+**New ledger reasons:** `reward_redeemed` and `reward_refund` (Rewards shop, EX-2). The leaderboard (EX-3) counts only earned reasons: note approved, like received, download received, review approved.

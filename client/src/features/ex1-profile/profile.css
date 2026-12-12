@@ -1,0 +1,23 @@
+/* Extra feature: user profile */
+/* The profile forms are long, so this side column scrolls with the page instead of in its own box. */
+@media (min-width: 1000px) {
+  .split-side.profile-side { position: static; max-height: none; overflow: visible; }
+}
+.profile-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; margin-bottom: 8px; }
+.profile-stats .card { display: flex; flex-direction: column; }
+.profile-stats span { color: var(--muted); font-size: 0.85rem; font-weight: 700; }
+.profile-stats strong { font-size: 2rem; color: var(--link); }
+.profile-notes { margin-top: 4px; }
+
+.profile-card { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; margin-bottom: 16px; }
+.profile-card h2 { margin: 6px 0 0; overflow-wrap: anywhere; }
+.profile-card p { margin: 0; overflow-wrap: anywhere; }
+.profile-badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 4px; }
+.profile-links { justify-content: center; margin-top: 6px; font-size: 0.9rem; }
+.badge-role-reviewer { color: var(--success); background: var(--success-bg); }
+.badge-role-admin { color: var(--warning); background: var(--warning-bg); }
+.badge-role-member { color: var(--link); background: var(--soft); }
+
+.profile-edit h2 { margin-top: 0; }
+.profile-edit .form { max-width: none; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--border); }
+.profile-edit > .form-group { margin-bottom: 0; }

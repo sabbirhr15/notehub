@@ -53,11 +53,15 @@ export default function UsagePage() {
               <Meter label="This month" box={data.month} />
             </div>
 
-            <div className={`alert ${data.nextIsFree ? "alert-success" : "alert-info"}`}>
+            <div className={`alert ${data.nextIsFree || data.bonus > 0 ? "alert-success" : "alert-info"}`}>
               {data.nextIsFree
                 ? "Your next download is free."
-                : `Your next download costs ${data.cost} points.`}{" "}
-              You have {data.balance} points. <Link to="/points">See point history</Link>
+                : data.bonus > 0
+                  ? "Your next download uses one of your bonus downloads."
+                  : `Your next download costs ${data.cost} points.`}{" "}
+              You have {data.balance} points
+              {data.bonus > 0 ? ` and ${data.bonus} bonus ${data.bonus === 1 ? "download" : "downloads"}` : ""}.{" "}
+              <Link to="/points">See point history</Link> or <Link to="/rewards">get more downloads in the Rewards shop</Link>.
             </div>
           </div>
 
@@ -72,7 +76,7 @@ export default function UsagePage() {
                     <div className="muted">{formatDate(item.createdAt)}</div>
                   </div>
                   <span className={`badge ${item.charged ? "badge-pending" : "badge-approved"}`}>
-                    {item.charged ? `-${item.charged} points` : item.counted ? "Free" : "Not counted"}
+                    {item.charged ? `-${item.charged} points` : item.usedBonus ? "Bonus" : item.counted ? "Free" : "Not counted"}
                   </span>
                 </div>
               ))}

@@ -14,6 +14,8 @@ const REASONS = {
   review_approved: "Your review was approved",
   download_charge: "Download after the free limit",
   admin_adjustment: "Changed by admin",
+  reward_redeemed: "Bought in the Rewards shop",
+  reward_refund: "Reward refunded",
 };
 
 export default function PointsPage() {

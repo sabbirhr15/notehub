@@ -9,3 +9,6 @@
 **Limits of this design:** the one-at-a-time queue works for a single server. A download that breaks halfway is still counted.
 
 **Try it:** download 5 notes made by someone else, then a 6th with 0 points (refused) and with 10 or more points (confirm, then charged).
+
+
+**Bonus downloads (Rewards shop):** if the free limit is over and the user has bonus downloads, one is used instead of charging points (`Interaction.usedBonus`). The Usage page shows the bonus count and a "Bonus" badge in recent downloads. See EX-2.
