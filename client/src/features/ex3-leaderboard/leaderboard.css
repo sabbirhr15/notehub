@@ -1,0 +1,27 @@
+/* Extra feature: leaderboard */
+.lb-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.lb-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.lb-rank { flex: none; width: 38px; font-weight: 800; color: var(--muted); text-align: center; }
+.lb-top .lb-rank { color: var(--link); font-size: 1.05rem; }
+.lb-top-1 { border-color: #d6a400; box-shadow: 0 0 0 2px rgba(214, 164, 0, 0.2); }
+.lb-top-2 { border-color: #8d99ad; }
+.lb-top-3 { border-color: #b4713b; }
+.lb-me { background: var(--soft); border-color: var(--primary); }
+.lb-who { display: flex; flex: 1; flex-direction: column; min-width: 0; font-size: 0.9rem; }
+.lb-who a { font-weight: 700; font-size: 1rem; overflow-wrap: anywhere; }
+.lb-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.lb-badges .profile-badge { padding: 2px 10px; font-size: 0.75rem; }
+.lb-points { flex: none; font-size: 1.35rem; color: var(--link); white-space: nowrap; }
+.lb-points small { font-size: 0.75rem; color: var(--muted); font-weight: 600; }
+
+.lb-mine { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; margin-bottom: 16px; }
+.lb-mine-rank { font-size: 2.6rem; line-height: 1.1; color: var(--link); }
+.lb-rules ul { margin: 8px 0 12px; padding-left: 20px; }

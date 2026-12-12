@@ -109,7 +109,7 @@ export default function NoteDetailsPage() {
     if (countsTowardLimit) {
       // Ask again for fresh numbers, then confirm before any points are spent.
       const latest = await loadUsage();
-      if (latest && !latest.nextIsFree && latest.balance >= latest.cost) {
+      if (latest && !latest.nextIsFree && !latest.bonus && latest.balance >= latest.cost) {
         const ok = window.confirm(
           `You have used your free downloads. Download for ${latest.cost} points? You have ${latest.balance}.`
         );
@@ -211,7 +211,7 @@ export default function NoteDetailsPage() {
                 )}
                 <div>
                   <dt>Uploaded by</dt>
-                  <dd>{note.authorName}</dd>
+                  <dd>{note.authorId ? <Link to={`/users/${note.authorId}`}>{note.authorName}</Link> : note.authorName}</dd>
                 </div>
                 <div>
                   <dt>Uploaded on</dt>
@@ -259,7 +259,12 @@ export default function NoteDetailsPage() {
                     <DownloadIcon />
                     Download file
                   </button>
-                  {usage && countsTowardLimit && (
+                  {usage && countsTowardLimit && !usage.nextIsFree && usage.bonus > 0 && (
+                    <Link to="/usage" className="muted">
+                      {usage.bonus} bonus {usage.bonus === 1 ? "download" : "downloads"} left
+                    </Link>
+                  )}
+                  {usage && countsTowardLimit && (usage.nextIsFree || !usage.bonus) && (
                     <Link to="/usage" className="muted">
                       {usage.nextIsFree
                         ? `${Math.min(usage.day.remaining, usage.month.remaining)} free downloads left`
