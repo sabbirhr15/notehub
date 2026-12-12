@@ -10,6 +10,7 @@ const interactionSchema = new mongoose.Schema(
     type: { type: String, enum: ["view", "like", "download", "save"], required: true },
     pointsCharged: { type: Number, default: 0 }, // points spent on this action (0 if within the free limit)
     counted: { type: Boolean, default: false }, // download that counts toward the free limit (FR-10)
+    usedBonus: { type: Boolean, default: false }, // paid with a bonus download from the Rewards Shop
     // Set for like and save, e.g. "like:<userId>:<noteId>". Also set on the first counted download of a
     // note by a user, so the author is paid only once for it.
     uniqueKey: { type: String },
