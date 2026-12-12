@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import api, { errorMessage } from "../../api/axios.js";
 import { useAuth } from "../../context/AuthContext.jsx";
 import PageHero from "../../components/PageHero.jsx";
+import UserBadge from "../../components/UserBadge.jsx";
 import "./rewards.css";
 
 const TYPE_LABELS = {
@@ -16,7 +17,7 @@ const TYPE_LABELS = {
 
 function detailOf(reward) {
   if (reward.type === "download_pack") return `Adds ${reward.downloads} bonus ${reward.downloads === 1 ? "download" : "downloads"}`;
-  if (reward.type === "badge") return `Shows "${reward.badgeTitle}" on your profile`;
+  if (reward.type === "badge") return `Shows the ${reward.badgeTitle} icon on your photo and name`;
   if (reward.type === "link") return "The link opens after you buy it";
   return "The admin gives it to you by hand";
 }
@@ -46,7 +47,7 @@ export default function RewardsPage() {
     setBusyId(reward.id);
     try {
       const { data: result } = await api.post(`/api/rewards/${reward.id}/redeem`, { contact: contactText });
-      updateUser({ pointsBalance: result.balance });
+      updateUser(reward.type === "badge" ? { pointsBalance: result.balance, badgeLevel: reward.badgeLevel } : { pointsBalance: result.balance });
       setGiftFor(null);
       setContact("");
       setNotice({
@@ -97,14 +98,17 @@ export default function RewardsPage() {
             <div className="reward-grid">
               {data.rewards.map((reward) => {
                 const cannotAfford = data.balance < reward.cost;
-                const unavailable = reward.soldOut || reward.owned;
+                const unavailable = reward.soldOut || reward.owned || !!reward.lockedBy;
                 return (
                   <article key={reward.id} className="card reward-card">
                     <div className="reward-top">
                       <span className="badge badge-kind">{TYPE_LABELS[reward.type]}</span>
                       {reward.stockLeft !== null && !reward.soldOut && <span className="muted">{reward.stockLeft} left</span>}
                     </div>
-                    <h3>{reward.title}</h3>
+                    <h3 className={reward.type === "badge" ? "reward-title-badge" : ""}>
+                      {reward.type === "badge" && <UserBadge level={reward.badgeLevel} size={34} />}
+                      {reward.title}
+                    </h3>
                     {reward.description && <p>{reward.description}</p>}
                     <p className="muted reward-detail">{detailOf(reward)}</p>
                     <div className="reward-bottom">
@@ -114,7 +118,7 @@ export default function RewardsPage() {
                         disabled={unavailable || cannotAfford || busyId === reward.id}
                         onClick={() => handleBuy(reward)}
                       >
-                        {reward.owned ? "You have it" : reward.soldOut ? "Sold out" : cannotAfford ? "Not enough points" : busyId === reward.id ? "Please wait..." : "Redeem"}
+                        {reward.owned ? "You have it" : reward.soldOut ? "Sold out" : reward.lockedBy ? `Buy ${reward.lockedBy} first` : cannotAfford ? "Not enough points" : busyId === reward.id ? "Please wait..." : "Redeem"}
                       </button>
                     </div>
                     {giftFor === reward.id && (
@@ -158,6 +162,7 @@ export default function RewardsPage() {
               <strong>How it works</strong>
               <ul>
                 <li>Bonus downloads are used after your free daily or monthly downloads, before any points are charged.</li>
+                <li>Badges are bought in order, from Rookie up to Maestro. Your highest badge shows on your photo.</li>
                 <li>Badges and study links can be bought once.</li>
                 <li>Gifts are given by hand. If a gift cannot be given, your points come back.</li>
               </ul>

@@ -15,6 +15,7 @@ const redemptionSchema = new mongoose.Schema(
     link: { type: String, default: "" }, // for links
     downloads: { type: Number, default: 0 }, // for download packs
     badgeTitle: { type: String, default: "" }, // for badges
+    badgeLevel: { type: Number, default: 0 }, // for badges
   },
   { timestamps: true }
 );

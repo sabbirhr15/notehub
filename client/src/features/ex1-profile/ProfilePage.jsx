@@ -5,6 +5,7 @@ import { Link, useParams } from "react-router-dom";
 import api, { errorMessage } from "../../api/axios.js";
 import { useAuth } from "../../context/AuthContext.jsx";
 import Avatar from "../../components/Avatar.jsx";
+import BadgeShelf from "../../components/BadgeShelf.jsx";
 import NoteCard from "../../components/NoteCard.jsx";
 import PageHero from "../../components/PageHero.jsx";
 import { formatDate } from "../../utils/format.js";
@@ -235,18 +236,11 @@ export default function ProfilePage() {
             <h2>{profile.name}</h2>
             <span className={`badge badge-role-${profile.role}`}>{ROLE_LABELS[profile.role] || profile.role}</span>
             {profile.isMe && <p className="muted">{profile.email}</p>}
-            {profile.badges.length > 0 ? (
-              <div className="profile-badges">
-                {profile.badges.map((title) => (
-                  <span key={title} className="profile-badge">{title}</span>
-                ))}
-              </div>
-            ) : (
-              profile.isMe && (
-                <p className="muted">
-                  No badges yet. <Link to="/rewards">Buy one in the Rewards shop</Link>.
-                </p>
-              )
+            {(profile.badgeLevel > 0 || profile.isMe) && <BadgeShelf level={profile.badgeLevel} />}
+            {profile.isMe && profile.badgeLevel < 5 && (
+              <p className="muted">
+                {profile.badgeLevel === 0 ? "No badges yet." : "Want the next badge?"} <Link to="/rewards">Buy one in the Rewards shop</Link>.
+              </p>
             )}
             {profile.isMe && (
               <div className="btn-row profile-links">

@@ -5,6 +5,7 @@ import { Link, useLocation, useParams } from "react-router-dom";
 import api, { errorMessage } from "../../api/axios.js";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { BookmarkIcon, DownloadIcon, HeartIcon } from "../../components/Icons.jsx";
+import UserBadge from "../../components/UserBadge.jsx";
 import { fileKindLabel, formatDate, formatSize } from "../../utils/format.js";
 import ReviewsSection from "../fr07-reviews/ReviewsSection.jsx";
 import "./notes.css";
@@ -211,7 +212,7 @@ export default function NoteDetailsPage() {
                 )}
                 <div>
                   <dt>Uploaded by</dt>
-                  <dd>{note.authorId ? <Link to={`/users/${note.authorId}`}>{note.authorName}</Link> : note.authorName}</dd>
+                  <dd>{note.authorId ? <Link to={`/users/${note.authorId}`}>{note.authorName}</Link> : note.authorName}{note.authorBadge > 0 && <UserBadge level={note.authorBadge} size={16} className="name-badge" />}</dd>
                 </div>
                 <div>
                   <dt>Uploaded on</dt>

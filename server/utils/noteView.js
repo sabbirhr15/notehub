@@ -6,7 +6,7 @@ const { kindOf } = require("./noteFiles");
 function authorOf(note) {
   // author is populated with { _id, name } by the routes that use this helper
   if (note.author && note.author.name) {
-    return { id: String(note.author._id), name: note.author.name, avatarVersion: note.author.avatarVersion || 0 };
+    return { id: String(note.author._id), name: note.author.name, avatarVersion: note.author.avatarVersion || 0, badgeLevel: note.author.badgeLevel || 0 };
   }
   return { id: note.author ? String(note.author) : null, name: "Unknown" };
 }
@@ -25,6 +25,7 @@ function toListItem(note) {
     authorId: author.id,
     authorName: author.name,
     authorAvatar: author.avatarVersion || 0,
+    authorBadge: author.badgeLevel || 0,
     likesCount: note.likesCount,
     downloadsCount: note.downloadsCount,
     createdAt: note.createdAt,

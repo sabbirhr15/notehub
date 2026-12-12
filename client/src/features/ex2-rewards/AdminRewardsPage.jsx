@@ -4,6 +4,9 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api, { errorMessage } from "../../api/axios.js";
 import PageHero from "../../components/PageHero.jsx";
+import UserBadge from "../../components/UserBadge.jsx";
+import { BADGE_NAMES, refreshBadges, useBadges } from "../../utils/badges.js";
+import { shrinkIcon } from "../../utils/image.js";
 import { formatDate } from "../../utils/format.js";
 import "./rewards.css";
 
@@ -14,7 +17,7 @@ const TYPE_LABELS = {
   badge: "Profile badge",
 };
 
-const EMPTY = { type: "download_pack", title: "", description: "", cost: "", stock: "", downloads: "5", link: "", badgeTitle: "", active: true };
+const EMPTY = { type: "download_pack", title: "", description: "", cost: "", stock: "", downloads: "5", link: "", badgeLevel: "", active: true };
 
 export default function AdminRewardsPage() {
   const [tab, setTab] = useState("rewards");
@@ -53,7 +56,7 @@ export default function AdminRewardsPage() {
       stock: reward.stock === -1 ? "" : String(reward.stock),
       downloads: String(reward.downloads || 5),
       link: reward.link || "",
-      badgeTitle: reward.badgeTitle || "",
+      badgeLevel: reward.badgeLevel ? String(reward.badgeLevel) : "",
       active: reward.active,
     });
   }
@@ -77,6 +80,17 @@ export default function AdminRewardsPage() {
       setMessage({ type: "error", text: errorMessage(err) });
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function seedBadges() {
+    setMessage(null);
+    try {
+      const { data } = await api.post("/api/rewards/admin/badges/seed");
+      setMessage({ type: "success", text: data.added ? `${data.added} standard badges added to the shop.` : "All 5 standard badges are already in the shop." });
+      await loadAll();
+    } catch (err) {
+      setMessage({ type: "error", text: errorMessage(err) });
     }
   }
 
@@ -118,6 +132,7 @@ export default function AdminRewardsPage() {
 
           {tab === "rewards" && (
             <div className="reward-history">
+              <BadgeIcons onSeed={seedBadges} setMessage={setMessage} />
               {rewards.length === 0 && <p className="muted empty-state">No rewards yet. Add the first one on the right.</p>}
               {rewards.map((reward) => (
                 <article key={reward.id} className={`card reward-item ${reward.active ? "" : "reward-off"}`}>
@@ -130,7 +145,7 @@ export default function AdminRewardsPage() {
                   <p className="muted">
                     {reward.cost} points
                     {reward.type === "download_pack" ? ` | ${reward.downloads} downloads` : ""}
-                    {reward.type === "badge" ? ` | badge "${reward.badgeTitle}"` : ""}
+                    {reward.type === "badge" ? (reward.badgeLevel ? ` | badge level ${reward.badgeLevel}: ${reward.badgeTitle}` : " | old badge: open Edit and choose a level") : ""}
                     {reward.type === "link" ? ` | ${reward.link}` : ""}
                   </p>
                   <div className="btn-row">
@@ -212,9 +227,14 @@ export default function AdminRewardsPage() {
             )}
             {form.type === "badge" && (
               <div className="form-group">
-                <label htmlFor="rw-badge">Badge title</label>
-                <input id="rw-badge" type="text" value={form.badgeTitle} maxLength={30} onChange={(event) => setField("badgeTitle", event.target.value)} />
-                <span className="form-hint">Shown on the buyer's profile and on the leaderboard.</span>
+                <label htmlFor="rw-badge">Badge level</label>
+                <select id="rw-badge" value={form.badgeLevel} onChange={(event) => setField("badgeLevel", event.target.value)}>
+                  <option value="">Choose a level</option>
+                  {BADGE_NAMES.map((name, index) => (
+                    <option key={name} value={index + 1}>{index + 1}. {name}</option>
+                  ))}
+                </select>
+                <span className="form-hint">Badges are bought in order, level 1 first. The name comes from the level.</span>
               </div>
             )}
             {form.type === "gift" && <span className="form-hint">The user gives a phone number or email. You give the gift by hand, then mark it delivered.</span>}
@@ -232,5 +252,81 @@ export default function AdminRewardsPage() {
         </aside>
       </div>
     </div>
+  );
+}
+
+// The 5 badge pictures. The admin can upload a picture for each level, or go back to the built-in icon.
+function BadgeIcons({ onSeed, setMessage }) {
+  const badges = useBadges();
+  const [busyLevel, setBusyLevel] = useState(0);
+
+  async function upload(level, file) {
+    if (!file) return;
+    setMessage(null);
+    setBusyLevel(level);
+    try {
+      const small = await shrinkIcon(file);
+      const body = new FormData();
+      body.append("icon", small, "icon.png");
+      await api.put(`/api/rewards/admin/badges/${level}/icon`, body);
+      await refreshBadges();
+      setMessage({ type: "success", text: "Badge picture saved." });
+    } catch (err) {
+      setMessage({ type: "error", text: errorMessage(err, "Could not use this picture. Try a PNG, JPG or WEBP image.") });
+    } finally {
+      setBusyLevel(0);
+    }
+  }
+
+  async function reset(level) {
+    setMessage(null);
+    setBusyLevel(level);
+    try {
+      await api.delete(`/api/rewards/admin/badges/${level}/icon`);
+      await refreshBadges();
+      setMessage({ type: "success", text: "Back to the built-in icon." });
+    } catch (err) {
+      setMessage({ type: "error", text: errorMessage(err) });
+    } finally {
+      setBusyLevel(0);
+    }
+  }
+
+  return (
+    <section className="card badge-admin">
+      <div className="badge-admin-head">
+        <div>
+          <strong>Badge pictures</strong>
+          <p className="muted">Choose a small picture for each level. It is shown on the photo of every user who owns that badge.</p>
+        </div>
+        <button onClick={onSeed}>Add the 5 standard badges to the shop</button>
+      </div>
+      <div className="badge-admin-grid">
+        {badges.map((badge) => (
+          <div key={badge.level} className="badge-admin-slot">
+            <UserBadge level={badge.level} size={52} />
+            <strong>{badge.level}. {badge.name}</strong>
+            <span className="muted">{badge.iconVersion ? "Your picture" : "Built-in icon"}</span>
+            <label className={`badge-admin-upload ${busyLevel === badge.level ? "is-busy" : ""}`}>
+              {busyLevel === badge.level ? "Saving..." : "Choose picture"}
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                disabled={busyLevel === badge.level}
+                onChange={(event) => {
+                  upload(badge.level, event.target.files[0]);
+                  event.target.value = "";
+                }}
+              />
+            </label>
+            {badge.iconVersion > 0 && (
+              <button className="badge-admin-reset" disabled={busyLevel === badge.level} onClick={() => reset(badge.level)}>
+                Use built-in
+              </button>
+            )}
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }

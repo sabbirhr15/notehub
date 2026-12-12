@@ -111,7 +111,7 @@ Modules: Module 1 = FR-1 to FR-4, Module 2 = FR-5 to FR-8, Module 3 = FR-9 to FR
 | A download over the free limit | -10 |
 
 - Free downloads: 5 per day and 30 per month (Bangladesh time). After that a bonus download is used if you have one, otherwise the download costs 10 points. With too few points it is refused.
-- Rewards shop: spend points on an extra download pack, a study link, a profile badge, or a gift that an admin hands over by hand (refunded if cancelled).
+- Rewards shop: spend points on an extra download pack, a study link, a profile badge (5 levels, Rookie to Maestro, bought in order; the highest shows on your photo), or a gift that an admin hands over by hand (refunded if cancelled).
 - Leaderboard: ranks earned points only (spending never lowers your rank). Tabs: all time, month, week (the week starts on Saturday).
 - AI summary: PDF and images only, 10 requests per user per day, and the author can edit the summary before saving.
 
@@ -130,6 +130,6 @@ Shared files (models, services, routes, navbar, styles) were split among the thr
 
 ## How we built it
 
-We planned the requirements, data model and folder structure ourselves, then write and review code module by module with help of an AI assistant (Claude). We read through each feature, ran it, and can explain how a request flows from the page to the database. The walkthroughs describe each feature in detail.
+We planned the requirements, data model and folder structure ourselves, then used an AI assistant (Claude) to help write and review code module by module. We read through each feature, ran it, and can explain how a request flows from the page to the database. The walkthroughs describe each feature in detail.
 
 Backend flows (auth, upload validation, search, like and save, download limits, points, communities, rewards, leaderboard) were tested against a database before hand-over, and the pages were checked in a browser in light mode, dark mode and on a phone width.

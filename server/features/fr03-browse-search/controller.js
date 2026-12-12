@@ -55,7 +55,7 @@ async function browseNotes(req, res, next) {
         .sort(sort)
         .skip((page - 1) * limit)
         .limit(limit)
-        .populate("author", "name avatarVersion"),
+        .populate("author", "name avatarVersion badgeLevel"),
     ]);
 
     res.json({

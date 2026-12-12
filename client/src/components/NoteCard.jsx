@@ -38,7 +38,7 @@ export default function NoteCard({ note, showStatus = false }) {
       )}
 
       <div className="note-card-footer">
-        <Avatar user={{ id: note.authorId, name: note.authorName, avatarVersion: note.authorAvatar }} />
+        <Avatar user={{ id: note.authorId, name: note.authorName, avatarVersion: note.authorAvatar, badgeLevel: note.authorBadge }} />
         <span className="note-card-author">
           <strong>{note.authorId ? <Link to={`/users/${note.authorId}`}>{note.authorName}</Link> : note.authorName}</strong>
           <span>{formatDate(note.createdAt)}</span>

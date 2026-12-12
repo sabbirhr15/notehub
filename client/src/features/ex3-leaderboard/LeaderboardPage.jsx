@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api, { errorMessage } from "../../api/axios.js";
 import Avatar from "../../components/Avatar.jsx";
+import UserBadge from "../../components/UserBadge.jsx";
 import PageHero from "../../components/PageHero.jsx";
 import "./leaderboard.css";
 
@@ -70,11 +71,9 @@ export default function LeaderboardPage() {
                       {entry.role !== "member" ? `${entry.role} | ` : ""}
                       {entry.notes} {entry.notes === 1 ? "note" : "notes"} | {entry.likes} {entry.likes === 1 ? "like" : "likes"}
                     </span>
-                    {entry.badges.length > 0 && (
+                    {entry.badgeLevel > 0 && (
                       <span className="lb-badges">
-                        {entry.badges.map((title) => (
-                          <span key={title} className="profile-badge">{title}</span>
-                        ))}
+                        <UserBadge level={entry.badgeLevel} size={16} withName />
                       </span>
                     )}
                   </div>

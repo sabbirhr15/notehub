@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api, { errorMessage } from "../../api/axios.js";
 import PageHero from "../../components/PageHero.jsx";
+import BadgeShelf from "../../components/BadgeShelf.jsx";
+import UserBadge from "../../components/UserBadge.jsx";
 import { formatDate } from "../../utils/format.js";
 import "./rewards.css";
 
@@ -63,7 +65,7 @@ export default function MyRewardsPage() {
                   )}
                   {item.status === "pending" && <p className="muted">Waiting for the admin to give you the gift.</p>}
                   {item.status === "cancelled" && <p className="muted">The admin could not give this gift, so your points were returned.</p>}
-                  {item.type === "badge" && <span className="profile-badge">{item.badgeTitle}</span>}
+                  {item.type === "badge" && (item.badgeLevel > 0 ? <UserBadge level={item.badgeLevel} size={22} withName /> : <span className="profile-badge">{item.badgeTitle}</span>)}
                 </article>
               ))}
             </div>
@@ -83,15 +85,8 @@ export default function MyRewardsPage() {
             </div>
             <div className="card">
               <strong>My badges</strong>
-              {data.badges.length === 0 ? (
-                <p className="muted">No badges yet.</p>
-              ) : (
-                <div className="profile-badges">
-                  {data.badges.map((title) => (
-                    <span key={title} className="profile-badge">{title}</span>
-                  ))}
-                </div>
-              )}
+              <BadgeShelf level={data.badgeLevel || 0} />
+              <p className="muted">Your highest badge shows on your photo.</p>
             </div>
           </aside>
         </div>

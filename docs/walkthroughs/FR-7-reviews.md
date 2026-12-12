@@ -15,8 +15,8 @@
 - `POST /api/reviews/:id/approve` and `/reject`: only the note's author, only while pending.
 
 ## Test it
-1. Use three accounts: author (member), reviewer, and a second member. Run `npm run dev:make-reviewer -- reviewer@example.com` in `server/`, then log in again as that reviewer.
-2. Author uploads a note and it gets approved (FR-5, or `npm run dev:approve-all`).
+1. Use three accounts: author (member), reviewer, and a second member. Promote one account to reviewer from the admin **Reviewers** page (FR-6), then log in again as that reviewer.
+2. Author uploads a note and it gets approved (FR-5 approval queue).
 3. Reviewer writes a review on that note. Try a second review, a rating of 6, and reviewing the reviewer's own note.
 4. Author opens **My reviews**, approves it, then checks the note page and the reviewer's points.
 

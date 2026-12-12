@@ -24,6 +24,7 @@ function me(user) {
     role: user.role,
     pointsBalance: user.pointsBalance,
     avatarVersion: user.avatarVersion || 0,
+    badgeLevel: user.badgeLevel || 0,
   };
 }
 
@@ -54,7 +55,7 @@ async function getProfile(req, res, next) {
         .sort({ createdAt: -1, _id: -1 })
         .skip((page - 1) * PAGE_SIZE)
         .limit(PAGE_SIZE)
-        .populate("author", "name avatarVersion"),
+        .populate("author", "name avatarVersion badgeLevel"),
       user.role === "member" ? Promise.resolve(0) : Review.countDocuments({ reviewer: user._id, status: "approved" }),
     ]);
 
@@ -64,6 +65,7 @@ async function getProfile(req, res, next) {
       name: user.name,
       role: user.role,
       avatarVersion: user.avatarVersion || 0,
+      badgeLevel: user.badgeLevel || 0,
       badges: user.badges || [],
       joinedAt: user.createdAt,
       isMe,

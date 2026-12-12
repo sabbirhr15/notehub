@@ -14,6 +14,8 @@ const userSchema = new mongoose.Schema(
     // Rewards Shop: extra free downloads bought with points, and badge titles the user owns.
     bonusDownloads: { type: Number, default: 0, min: 0 },
     badges: [{ type: String }],
+    // The highest badge level the user owns (0 = none). Badges are bought in order, so 3 means levels 1 to 3.
+    badgeLevel: { type: Number, default: 0, min: 0, max: 5 },
   },
   { timestamps: true }
 );

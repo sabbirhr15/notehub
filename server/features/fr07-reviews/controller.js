@@ -28,6 +28,7 @@ function toReviewItem(review) {
     noteTitle: note ? note.title : "",
     reviewerId: idOf(review.reviewer),
     reviewerName: reviewer ? reviewer.name : "Unknown",
+    reviewerBadge: reviewer ? reviewer.badgeLevel || 0 : 0,
     rating: review.rating,
     comment: review.comment,
     status: review.status,
@@ -95,14 +96,14 @@ async function listNoteReviews(req, res, next) {
 
     const approved = await Review.find({ note: noteId, status: "approved" })
       .sort({ createdAt: -1 })
-      .populate("reviewer", "name");
+      .populate("reviewer", "name badgeLevel");
 
     const count = approved.length;
     const average = count ? approved.reduce((sum, r) => sum + r.rating, 0) / count : 0;
 
     let mine = null;
     if (req.user) {
-      const own = await Review.findOne({ note: noteId, reviewer: req.user._id }).populate("reviewer", "name");
+      const own = await Review.findOne({ note: noteId, reviewer: req.user._id }).populate("reviewer", "name badgeLevel");
       if (own) mine = toReviewItem(own);
     }
 
@@ -130,7 +131,7 @@ async function listMine(req, res, next) {
     const rows = await Review.find({ reviewer: req.user._id })
       .sort({ createdAt: -1 })
       .populate("note", "title")
-      .populate("reviewer", "name");
+      .populate("reviewer", "name badgeLevel");
     res.json({ reviews: rows.map(toReviewItem) });
   } catch (err) {
     next(err);
@@ -147,7 +148,7 @@ async function listIncoming(req, res, next) {
     const rows = await Review.find(filter)
       .sort({ createdAt: -1 })
       .populate("note", "title")
-      .populate("reviewer", "name");
+      .populate("reviewer", "name badgeLevel");
     res.json({ reviews: rows.map(toReviewItem) });
   } catch (err) {
     next(err);
@@ -167,7 +168,7 @@ async function decide(req, res, next, newStatus) {
       { new: true }
     )
       .populate("note", "title")
-      .populate("reviewer", "name");
+      .populate("reviewer", "name badgeLevel");
 
     if (!review) {
       // Work out why, so the message is helpful.

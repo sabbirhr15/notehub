@@ -54,7 +54,7 @@ async function getLeaderboard(req, res, next) {
 
     const ids = top.map((row) => row.userId);
     const [users, notes] = await Promise.all([
-      User.find({ _id: { $in: ids } }).select("name role avatarVersion badges"),
+      User.find({ _id: { $in: ids } }).select("name role avatarVersion badges badgeLevel"),
       // Same rule as the profile page: approved notes that are not inside a community.
       Note.find({ author: { $in: ids }, status: "approved", community: null }).select("author likesCount"),
     ]);
@@ -81,6 +81,7 @@ async function getLeaderboard(req, res, next) {
             role: user.role,
             avatarVersion: user.avatarVersion || 0,
             badges: user.badges || [],
+            badgeLevel: user.badgeLevel || 0,
             points: row.points,
             notes: noteCount.get(row.userId) || 0,
             likes: likeCount.get(row.userId) || 0,

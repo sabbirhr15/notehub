@@ -4,6 +4,8 @@ const mongoose = require("mongoose");
 const Reward = require("../../models/Reward");
 const Redemption = require("../../models/Redemption");
 const User = require("../../models/User");
+const BadgeIcon = require("../../models/BadgeIcon");
+const { TIERS, tierOf } = require("../../utils/badges");
 const { changePoints } = require("../../services/points");
 
 const TYPES = ["download_pack", "link", "gift", "badge"];
@@ -17,6 +19,7 @@ function badId(res) {
 
 function publicReward(reward, owned = false) {
   return {
+    badgeLevel: reward.badgeLevel || 0,
     id: String(reward._id),
     title: reward.title,
     description: reward.description,
@@ -42,6 +45,7 @@ function publicRedemption(row) {
     link: row.type === "link" && row.status === "completed" ? row.link : "",
     downloads: row.downloads,
     badgeTitle: row.badgeTitle,
+    badgeLevel: row.badgeLevel || 0,
     createdAt: row.createdAt,
   };
 }
@@ -54,17 +58,27 @@ async function listRewards(req, res, next) {
       Redemption.find({ user: req.user._id, type: "link", status: "completed" }).select("reward"),
     ]);
     const ownedLinks = new Set(bought.map((row) => String(row.reward)));
-    const badges = new Set(req.user.badges || []);
+    const myLevel = req.user.badgeLevel || 0;
 
     res.json({
       balance: req.user.pointsBalance,
       bonusDownloads: req.user.bonusDownloads || 0,
-      rewards: rewards.map((reward) =>
-        publicReward(
-          reward,
-          reward.type === "badge" ? badges.has(reward.badgeTitle) : reward.type === "link" && ownedLinks.has(String(reward._id))
-        )
-      ),
+      badgeLevel: myLevel,
+      // Old badges without a level (from before the 5 tiers) are not sold any more.
+      rewards: rewards
+        .filter((reward) => reward.type !== "badge" || reward.badgeLevel >= 1)
+        .map((reward) => {
+          const item = publicReward(
+            reward,
+            reward.type === "badge" ? reward.badgeLevel <= myLevel : reward.type === "link" && ownedLinks.has(String(reward._id))
+          );
+          // Badges are bought in order: level 2 needs level 1, and so on.
+          if (reward.type === "badge" && reward.badgeLevel > myLevel + 1) {
+            const previous = tierOf(myLevel + 1);
+            item.lockedBy = previous ? previous.name : "";
+          }
+          return item;
+        }),
     });
   } catch (err) {
     next(err);
@@ -85,8 +99,14 @@ async function redeem(req, res, next) {
     reward = await Reward.findById(req.params.id);
     if (!reward || !reward.active) return badId(res);
 
-    if (reward.type === "badge" && (req.user.badges || []).includes(reward.badgeTitle)) {
-      return res.status(409).json({ message: "You already have this badge" });
+    if (reward.type === "badge") {
+      const myLevel = req.user.badgeLevel || 0;
+      if (reward.badgeLevel < 1) return badId(res);
+      if (reward.badgeLevel <= myLevel) return res.status(409).json({ message: "You already have this badge" });
+      if (reward.badgeLevel > myLevel + 1) {
+        const previous = tierOf(myLevel + 1);
+        return res.status(403).json({ message: `Buy the ${previous.name} badge first. Badges are bought in order.` });
+      }
     }
     if (reward.type === "link") {
       const had = await Redemption.exists({ user: req.user._id, reward: reward._id, status: "completed" });
@@ -120,7 +140,13 @@ async function redeem(req, res, next) {
     if (reward.type === "download_pack") {
       await User.updateOne({ _id: req.user._id }, { $inc: { bonusDownloads: reward.downloads } });
     } else if (reward.type === "badge") {
-      await User.updateOne({ _id: req.user._id }, { $addToSet: { badges: reward.badgeTitle } });
+      // Only works if the user is exactly one level below, so the order cannot be skipped.
+      const given = await User.updateOne(
+        { _id: req.user._id, badgeLevel: reward.badgeLevel - 1 },
+        { $set: { badgeLevel: reward.badgeLevel }, $addToSet: { badges: reward.badgeTitle } }
+      );
+      if (!given.modifiedCount) throw new Error("Could not give the badge");
+      req.user.badgeLevel = reward.badgeLevel;
     }
     const row = await Redemption.create({
       user: req.user._id,
@@ -133,6 +159,7 @@ async function redeem(req, res, next) {
       link: reward.type === "link" ? reward.link : "",
       downloads: reward.type === "download_pack" ? reward.downloads : 0,
       badgeTitle: reward.type === "badge" ? reward.badgeTitle : "",
+      badgeLevel: reward.type === "badge" ? reward.badgeLevel : 0,
     });
 
     res.status(201).json({ redemption: publicRedemption(row), balance });
@@ -156,6 +183,7 @@ async function myRewards(req, res, next) {
       balance: req.user.pointsBalance,
       bonusDownloads: req.user.bonusDownloads || 0,
       badges: req.user.badges || [],
+      badgeLevel: req.user.badgeLevel || 0,
       redemptions: rows.map(publicRedemption),
     });
   } catch (err) {
@@ -196,9 +224,11 @@ function readRewardBody(body, existing) {
     fields.link = link;
   }
   if (type === "badge") {
-    const badgeTitle = String(body.badgeTitle || "").trim();
-    if (badgeTitle.length < 2 || badgeTitle.length > 30) return { error: "Badge title must be between 2 and 30 characters" };
-    fields.badgeTitle = badgeTitle;
+    const level = Number(body.badgeLevel);
+    const tier = tierOf(level);
+    if (!Number.isInteger(level) || !tier) return { error: "Choose a badge level from 1 to 5" };
+    fields.badgeLevel = level;
+    fields.badgeTitle = tier.name; // the name always comes from the level
   }
   return { fields };
 }
@@ -222,6 +252,9 @@ async function adminCreate(req, res, next) {
   try {
     const { fields, error } = readRewardBody(req.body);
     if (error) return res.status(400).json({ message: error });
+    if (fields.type === "badge" && (await Reward.exists({ type: "badge", badgeLevel: fields.badgeLevel }))) {
+      return res.status(409).json({ message: `There is already a ${fields.badgeTitle} badge in the shop` });
+    }
     const reward = await Reward.create(fields);
     res.status(201).json({ reward: adminReward(reward) });
   } catch (err) {
@@ -237,6 +270,9 @@ async function adminUpdate(req, res, next) {
     if (!reward) return badId(res);
     const { fields, error } = readRewardBody(req.body, reward);
     if (error) return res.status(400).json({ message: error });
+    if (fields.type === "badge" && (await Reward.exists({ type: "badge", badgeLevel: fields.badgeLevel, _id: { $ne: reward._id } }))) {
+      return res.status(409).json({ message: `There is already a ${fields.badgeTitle} badge in the shop` });
+    }
     reward.set(fields);
     await reward.save();
     res.json({ reward: adminReward(reward) });
@@ -291,7 +327,103 @@ async function adminDecide(req, res, next) {
   }
 }
 
+// ---------- Badge icons ----------
+
+// The first bytes of a PNG, JPEG or WEBP file. A renamed file cannot pass as a picture.
+function imageTypeOf(buf) {
+  if (!buf || buf.length < 12) return null;
+  if (buf[0] === 0x89 && buf.toString("ascii", 1, 4) === "PNG") return "image/png";
+  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return "image/jpeg";
+  if (buf.toString("ascii", 0, 4) === "RIFF" && buf.toString("ascii", 8, 12) === "WEBP") return "image/webp";
+  return null;
+}
+
+// GET /api/rewards/badges  (public: the 5 levels, their names and which ones have a picture)
+async function badgeList(req, res, next) {
+  try {
+    const icons = await BadgeIcon.find().select("level version");
+    const versions = new Map(icons.map((row) => [row.level, row.version]));
+    res.json({
+      badges: TIERS.map((tier) => ({ level: tier.level, name: tier.name, iconVersion: versions.get(tier.level) || 0 })),
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+// GET /api/rewards/badges/:level/icon  (the picture itself)
+async function badgeIcon(req, res, next) {
+  try {
+    const icon = await BadgeIcon.findOne({ level: Number(req.params.level) });
+    if (!icon) return res.status(404).end();
+    // The page asks for ?v=<version>, so a new picture gets a new address.
+    res.set({ "Content-Type": icon.contentType, "Cache-Control": "public, max-age=86400" });
+    res.send(icon.data);
+  } catch (err) {
+    next(err);
+  }
+}
+
+// PUT /api/rewards/admin/badges/:level/icon  (multipart, field "icon")
+async function setBadgeIcon(req, res, next) {
+  try {
+    const level = Number(req.params.level);
+    if (!tierOf(level)) return res.status(404).json({ message: "Badge level not found" });
+    if (!req.file) return res.status(400).json({ message: "Please choose a picture" });
+    const type = imageTypeOf(req.file.buffer);
+    if (!type) return res.status(400).json({ message: "The icon must be a PNG, JPG or WEBP image" });
+
+    const version = Date.now();
+    await BadgeIcon.updateOne({ level }, { $set: { data: req.file.buffer, contentType: type, version } }, { upsert: true });
+    res.json({ level, iconVersion: version });
+  } catch (err) {
+    next(err);
+  }
+}
+
+// DELETE /api/rewards/admin/badges/:level/icon  (back to the built-in icon)
+async function removeBadgeIcon(req, res, next) {
+  try {
+    const level = Number(req.params.level);
+    if (!tierOf(level)) return res.status(404).json({ message: "Badge level not found" });
+    await BadgeIcon.deleteOne({ level });
+    res.json({ level, iconVersion: 0 });
+  } catch (err) {
+    next(err);
+  }
+}
+
+// POST /api/rewards/admin/badges/seed  (adds the 5 standard badges that are not in the shop yet)
+async function seedBadges(req, res, next) {
+  try {
+    let added = 0;
+    for (const tier of TIERS) {
+      const exists = await Reward.exists({ type: "badge", badgeLevel: tier.level });
+      if (exists) continue;
+      await Reward.create({
+        type: "badge",
+        title: `${tier.name} badge`,
+        description: tier.description,
+        cost: tier.cost,
+        stock: -1,
+        active: true,
+        badgeLevel: tier.level,
+        badgeTitle: tier.name,
+      });
+      added += 1;
+    }
+    res.json({ added });
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
+  badgeList,
+  badgeIcon,
+  setBadgeIcon,
+  removeBadgeIcon,
+  seedBadges,
   listRewards,
   redeem,
   myRewards,

@@ -27,7 +27,7 @@ function notFound(res) {
 
 async function loadNote(req) {
   if (!OBJECT_ID.test(req.params.id)) return null;
-  return Note.findById(req.params.id).populate("author", "name avatarVersion");
+  return Note.findById(req.params.id).populate("author", "name avatarVersion badgeLevel");
 }
 
 // GET /api/notes/:id  (public)
@@ -133,7 +133,7 @@ async function listSaved(req, res, next) {
   try {
     const rows = await Interaction.find({ user: req.user._id, type: "save" })
       .sort({ createdAt: -1 })
-      .populate({ path: "note", populate: { path: "author", select: "name avatarVersion" } });
+      .populate({ path: "note", populate: { path: "author", select: "name avatarVersion badgeLevel" } });
 
     const notes = rows
       .map((row) => row.note)

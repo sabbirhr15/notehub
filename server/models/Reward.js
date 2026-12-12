@@ -16,6 +16,8 @@ const rewardSchema = new mongoose.Schema(
     downloads: { type: Number, default: 0, min: 0 },
     link: { type: String, trim: true, maxlength: 500, default: "" },
     badgeTitle: { type: String, trim: true, maxlength: 30, default: "" },
+    // Badges only: level 1 to 5 (Rookie to Maestro). 0 = an old badge without a level.
+    badgeLevel: { type: Number, default: 0, min: 0, max: 5 },
   },
   { timestamps: true }
 );

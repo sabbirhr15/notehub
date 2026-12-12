@@ -1,9 +1,23 @@
 import { useEffect, useState } from "react";
+import UserBadge from "./UserBadge.jsx";
 import "../styles/avatar.css";
 
 // A round profile photo. Shows the first letter of the name when the user has no photo.
-// user = { id, name, avatarVersion }. The version in the address makes a new photo replace the old one.
+// user = { id, name, avatarVersion, badgeLevel }. The version in the address makes a new photo replace the old one.
+// A user with a badge gets a small badge icon on the corner of the photo.
 export default function Avatar({ user, size = 34, className = "" }) {
+  const level = user && user.badgeLevel;
+  const picture = <AvatarPicture user={user} size={size} className={className} />;
+  if (!level) return picture;
+  return (
+    <span className="avatar-wrap">
+      {picture}
+      <UserBadge level={level} size={Math.max(14, Math.round(size * 0.42))} className="avatar-badge" />
+    </span>
+  );
+}
+
+function AvatarPicture({ user, size, className }) {
   const [failed, setFailed] = useState(false);
   const version = user && user.avatarVersion;
   useEffect(() => setFailed(false), [version]);

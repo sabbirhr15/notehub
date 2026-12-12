@@ -40,3 +40,19 @@
 @media (min-width: 1000px) {
   .page-wide .reward-history { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
 }
+
+/* Badge cards in the shop */
+.reward-title-badge { display: flex; align-items: center; gap: 10px; }
+
+/* Admin: badge pictures */
+.badge-admin { display: flex; flex-direction: column; gap: 14px; grid-column: 1 / -1; }
+.badge-admin-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.badge-admin-head p { margin: 2px 0 0; }
+.badge-admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; }
+.badge-admin-slot { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 8px; border: 1px solid var(--border); border-radius: 14px; background: var(--soft); text-align: center; }
+.badge-admin-slot strong { font-size: 0.88rem; }
+.badge-admin-slot .muted { font-size: 0.75rem; }
+.badge-admin-upload { cursor: pointer; margin-top: 4px; padding: 6px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border-strong); font-size: 0.8rem; font-weight: 600; color: var(--link); }
+.badge-admin-upload.is-busy { opacity: 0.6; cursor: wait; }
+.badge-admin-upload input { display: none; }
+.badge-admin-reset { padding: 3px 8px; font-size: 0.75rem; }

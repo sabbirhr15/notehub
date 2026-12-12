@@ -14,7 +14,7 @@
 - `POST /api/approvals/:id/decline` with `{ reason }`
 
 ## Test it
-1. Make a reviewer: `npm run dev:make-reviewer -- reviewer@example.com`, then log in again.
+1. Make a reviewer: as admin open **Reviewers** (FR-6) and promote an account by email, then log in again as that account.
 2. Upload a note with another account, then open **Approval queue** as the reviewer.
 3. Approve one (check the author's points), decline another without a reason (error), then with a reason (the author sees it).
 4. Try approving a note you uploaded yourself: it is not in your queue.

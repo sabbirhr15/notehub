@@ -20,6 +20,7 @@ function publicUser(user) {
     role: user.role,
     pointsBalance: user.pointsBalance,
     avatarVersion: user.avatarVersion || 0,
+    badgeLevel: user.badgeLevel || 0,
   };
 }
 

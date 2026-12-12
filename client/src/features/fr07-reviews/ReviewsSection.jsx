@@ -3,6 +3,7 @@
 // Everyone sees approved reviews. A reviewer or admin also gets a form to write one.
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import UserBadge from "../../components/UserBadge.jsx";
 import api, { errorMessage } from "../../api/axios.js";
 import { formatDate } from "../../utils/format.js";
 import "./reviews.css";
@@ -89,7 +90,7 @@ export default function ReviewsSection({ noteId }) {
         <div key={review.id} className="review-item">
           <div className="review-head">
             <Stars value={review.rating} />
-            <strong>{review.reviewerId ? <Link to={`/users/${review.reviewerId}`}>{review.reviewerName}</Link> : review.reviewerName}</strong>
+            <strong>{review.reviewerId ? <Link to={`/users/${review.reviewerId}`}>{review.reviewerName}</Link> : review.reviewerName}{review.reviewerBadge > 0 && <UserBadge level={review.reviewerBadge} size={16} className="name-badge" />}</strong>
             <span className="muted">{formatDate(review.createdAt)}</span>
           </div>
           <p className="review-comment">{review.comment}</p>
